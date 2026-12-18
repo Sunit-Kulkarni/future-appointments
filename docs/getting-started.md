@@ -28,9 +28,11 @@ Loads trainers, users, availability and sample appointments. Safe to rerun.
 ## Test
 
 ```bash
-go test ./...
+encore test
 go vet ./...
 ```
+
+See [Development](development.md) for the seed fixture and adding tests.
 
 ## Database
 

@@ -30,5 +30,6 @@ func newMux(q *store.Queries) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /trainers/{trainerID}/slots", s.getSlots)
 	mux.HandleFunc("POST /appointments", s.bookAppointment)
+	mux.HandleFunc("GET /trainers/{trainerID}/appointments", s.listAppointments)
 	return mux
 }

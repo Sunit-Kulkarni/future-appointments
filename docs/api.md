@@ -1,10 +1,13 @@
 # API
 
-Locally, the service is served under its name on the app port. `encore status` shows the port.
+Requests go through the `edge` gateway. Locally it is at `http://edge.localhost:<app port>`; `encore status` shows the port.
 
 ```bash
-BASE=http://localhost:4000/appointments
+BASE=http://edge.localhost:4000
+TOKEN=$(encore exec go run ./edge/cmd/mint-token --user 1)
 ```
+
+Every endpoint except `GET /health` needs `Authorization: Bearer <token>` and returns `401 unauthenticated` without a valid one. See [Security](security.md) for tokens.
 
 Times are [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339). Every appointment is 30 minutes and starts on a :00 or :30 boundary. Responses are JSON.
 
@@ -23,7 +26,8 @@ Lists a trainer's free, future 30-minute slots within a time range.
 | `timezone` | no | IANA zone for the returned times. Defaults to the trainer's zone. |
 
 ```bash
-curl "$BASE/trainers/1/slots?starts_at=2027-02-01T16:00:00Z&ends_at=2027-02-01T17:00:00Z"
+curl -H "Authorization: Bearer $TOKEN" \
+  "$BASE/trainers/1/slots?starts_at=2027-02-01T16:00:00Z&ends_at=2027-02-01T17:00:00Z"
 ```
 
 ```json
@@ -50,15 +54,14 @@ curl "$BASE/trainers/1/slots?starts_at=2027-02-01T16:00:00Z&ends_at=2027-02-01T1
 | Body field | Description |
 | --- | --- |
 | `trainer_id` | Trainer to book. |
-| `user_id` | User the appointment is for. |
 | `starts_at` | Start time, in the future. |
 | `ends_at` | End time, 30 minutes after `starts_at`. |
 
-The slot must fall within the trainer's availability. Times in the response are in the trainer's zone.
+The appointment is for the token's user; a `user_id` in the body is ignored. The slot must fall within the trainer's availability. Times in the response are in the trainer's zone.
 
 ```bash
-curl -X POST "$BASE/appointments" \
-  -d '{"trainer_id":1,"user_id":1,"starts_at":"2027-02-01T09:00:00-08:00","ends_at":"2027-02-01T09:30:00-08:00"}'
+curl -X POST -H "Authorization: Bearer $TOKEN" "$BASE/appointments" \
+  -d '{"trainer_id":1,"starts_at":"2027-02-01T09:00:00-08:00","ends_at":"2027-02-01T09:30:00-08:00"}'
 ```
 
 ```json
@@ -78,10 +81,10 @@ Booking the same slot again returns `409 already_exists`.
 
 `GET /trainers/{trainerID}/appointments`
 
-Lists a trainer's appointments by start time, in the trainer's zone. An unknown trainer returns an empty list.
+Lists a trainer's appointments by start time, in the trainer's zone. An unknown trainer returns an empty list. Any signed-in user can list any trainer's appointments for now (SUN-19).
 
 ```bash
-curl "$BASE/trainers/1/appointments"
+curl -H "Authorization: Bearer $TOKEN" "$BASE/trainers/1/appointments"
 ```
 
 ```json
@@ -103,6 +106,14 @@ curl "$BASE/trainers/1/appointments"
 
 The response is shortened to one appointment.
 
+## Health
+
+`GET /health` is public and returns `{"status": "ok"}`.
+
+```bash
+curl "$BASE/health"
+```
+
 ## Errors
 
 Errors have this body:
@@ -118,6 +129,7 @@ Errors have this body:
 | Code | Status | When |
 | --- | --- | --- |
 | `invalid_argument` | 400 | A parameter or body field is missing, malformed or fails validation. |
+| `unauthenticated` | 401 | The token is missing or invalid. |
 | `not_found` | 404 | The trainer does not exist. |
 | `already_exists` | 409 | The slot is already booked. |
 | `unavailable` | 503 | The database could not be read or written. |

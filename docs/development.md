@@ -18,9 +18,9 @@ encore test go test -v -run Book ./...   # with go test flags
 ```go
 func TestBook_Example(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t) // this test's seeded database
+	ctx := signedIn(t) // this test's seeded database, as user 1
 
-	rec := book(t, ctx, 1, 1, at(futureWeekday(t), 9, 0))
+	rec := book(t, ctx, 1, 2, at(futureWeekday(t), 9, 0)) // trainer 1, as user 2
 	got := decode[Appointment](t, rec, http.StatusOK)
 	// assert on got
 }
@@ -30,13 +30,17 @@ Helpers in `fixtures_test.go`:
 
 | Helper | Use |
 | --- | --- |
+| `signedIn` | Begin the test as user 1, as if the gateway had verified a token. |
+| `asUser` | Switch a context to another user. |
 | `serve` | Send a request through the service's mux. |
-| `book` | Book a 30-minute slot. |
+| `book` | Book a 30-minute slot as the given user. |
 | `decode[T]` | Check the status and decode the JSON body. |
 | `wantError` | Check an error's status and code; returns the message. |
 | `futureWeekday`, `futureWeekend`, `at` | Build future dates in the trainers' Pacific zone. |
 
-Pass `ctx` from `Begin` to every request. To start from an empty database, use `encoretest.Begin(t, encoretest.WithoutFixture())`.
+Pass the test's `ctx` to every request. A context from plain `encoretest.Begin(t)` has no user, so protected routes return `401`. To start from an empty database, use `encoretest.Begin(t, encoretest.WithoutFixture())`.
+
+Gateway tests live in [`systest/`](../systest), which calls the `edge` gateway end to end.
 
 ## Agent setup
 

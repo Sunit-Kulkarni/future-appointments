@@ -40,3 +40,5 @@ See [Development](development.md) for the seed fixture and adding tests.
 encore postgres shell --database appointments
 encore postgres reset --database appointments
 ```
+
+To change the schema, see [Database](database.md).

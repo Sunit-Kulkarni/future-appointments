@@ -31,5 +31,11 @@ func newMux(q *store.Queries) *http.ServeMux {
 	mux.HandleFunc("GET /trainers/{trainerID}/slots", s.getSlots)
 	mux.HandleFunc("POST /appointments", s.bookAppointment)
 	mux.HandleFunc("GET /trainers/{trainerID}/appointments", s.listAppointments)
+	mux.HandleFunc("GET /health", health)
 	return mux
+}
+
+// health reports that the service is up. It is public and needs no token.
+func health(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, map[string]string{"status": "ok"})
 }

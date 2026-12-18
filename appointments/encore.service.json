@@ -5,7 +5,8 @@
   "api": {
     "specs": [
       { "type": "http", "prefix": "/trainers", "methods": ["GET"] },
-      { "type": "http", "prefix": "/appointments", "methods": ["POST"] }
+      { "type": "http", "prefix": "/appointments", "methods": ["POST"] },
+      { "type": "http", "prefix": "/health", "methods": ["GET"] }
     ]
   }
 }

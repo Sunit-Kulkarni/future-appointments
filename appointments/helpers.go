@@ -1,13 +1,19 @@
-package appointments
+package main
 
 import (
-	"errors"
 	"time"
 
-	"encore.app/appointments/db"
+	"sdk.encore.dev/v2/storage/postgres"
+	"sdk.encore.dev/v2/storage/postgres/sqlerr"
 
-	"github.com/jackc/pgx/v5/pgconn"
+	"encore.app/appointments/store"
 )
+
+// bookableSlot is one free 30-minute slot, in the trainer's local zone.
+type bookableSlot struct {
+	Start time.Time
+	End   time.Time
+}
 
 // availabilityBlock is one continuous bookable window for a trainer on a weekday,
 // expressed as wall-clock hours/minutes in the trainer's local timezone.
@@ -31,7 +37,7 @@ func (req slotRequest) isSlotAvailable(start, end time.Time) bool {
 	return inWindow && future && !taken
 }
 
-func blockFromRow(r db.Availability) (availabilityBlock, bool) {
+func blockFromRow(r store.Availability) (availabilityBlock, bool) {
 	if !r.StartTime.Valid || !r.EndTime.Valid {
 		return availabilityBlock{}, false
 	}
@@ -45,9 +51,9 @@ func blockFromRow(r db.Availability) (availabilityBlock, bool) {
 	}, true
 }
 
-// blocksFromRows converts sqlc Availability rows for a single weekday into
+// blocksFromRows converts availability rows for a single weekday into
 // availability blocks. Rows with NULL start/end (unavailable days) are dropped.
-func blocksFromRows(rows []db.Availability) []availabilityBlock {
+func blocksFromRows(rows []store.Availability) []availabilityBlock {
 	var out []availabilityBlock
 	for _, row := range rows {
 		if block, ok := blockFromRow(row); ok {
@@ -114,7 +120,8 @@ func withinAvailability(localStart, localEnd time.Time, blocks []availabilityBlo
 	return false
 }
 
+// isUniqueViolation reports whether err is a unique-constraint violation,
+// such as a second booking for the same trainer and start time.
 func isUniqueViolation(err error) bool {
-	var pgErr *pgconn.PgError
-	return errors.As(err, &pgErr) && pgErr.Code == "23505"
+	return postgres.ErrCode(err) == sqlerr.UniqueViolation
 }

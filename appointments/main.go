@@ -8,14 +8,26 @@ import (
 	_ "time/tzdata" // tz data for minimal images
 
 	encore "sdk.encore.dev/v2"
+
+	"encore.app/appointments/store"
 )
 
 // SlotDuration is the length of every appointment.
 const SlotDuration = 30 * time.Minute
 
+type server struct {
+	q *store.Queries
+}
+
 func main() {
-	mux := http.NewServeMux()
-	if err := encore.Run(mux); err != nil {
+	if err := encore.Run(newMux(store.New(appointmentsDB.Write()))); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func newMux(q *store.Queries) *http.ServeMux {
+	s := &server{q: q}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /trainers/{trainerID}/slots", s.getSlots)
+	return mux
 }

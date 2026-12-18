@@ -28,7 +28,7 @@ type Appointment struct {
 }
 
 //encore:api public method=POST path=/appointments
-func Book(ctx context.Context, p *BookParams) (*Appointment, error) {
+func (s *Service) Book(ctx context.Context, p *BookParams) (*Appointment, error) {
 	eb := errs.B()
 
 	if p.TrainerID == 0 || p.UserID == 0 {
@@ -38,7 +38,7 @@ func Book(ctx context.Context, p *BookParams) (*Appointment, error) {
 		return nil, eb.Code(errs.InvalidArgument).Msg("starts_at and ends_at are required").Err()
 	}
 
-	trainer, err := query.GetTrainerByID(ctx, p.TrainerID)
+	trainer, err := s.querier.GetTrainerByID(ctx, p.TrainerID)
 	if err != nil {
 		return nil, eb.Cause(err).Code(errs.NotFound).Msg("trainer not found").Err()
 	}
@@ -61,7 +61,7 @@ func Book(ctx context.Context, p *BookParams) (*Appointment, error) {
 		return nil, eb.Code(errs.InvalidArgument).Msg("starts_at must align to a :00 or :30 boundary").Err()
 	}
 
-	availRows, err := query.GetAvailabilityByTrainerAndWeekday(ctx, db.GetAvailabilityByTrainerAndWeekdayParams{
+	availRows, err := s.querier.GetAvailabilityByTrainerAndWeekday(ctx, db.GetAvailabilityByTrainerAndWeekdayParams{
 		TrainerID: p.TrainerID,
 		Weekday:   localStart.Weekday(),
 	})
@@ -82,7 +82,7 @@ func Book(ctx context.Context, p *BookParams) (*Appointment, error) {
 	// mode is identical starts_at, which the index rejects atomically. A
 	// SELECT-then-INSERT pair would only add a TOCTOU window. See README
 	// "Algorithm & concurrency".
-	created, err := query.InsertAppointment(ctx, db.InsertAppointmentParams{
+	created, err := s.querier.InsertAppointment(ctx, db.InsertAppointmentParams{
 		TrainerID: p.TrainerID,
 		UserID:    p.UserID,
 		StartsAt:  pgtype.Timestamptz{Time: p.StartsAt, Valid: true},

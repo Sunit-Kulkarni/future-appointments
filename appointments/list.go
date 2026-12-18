@@ -23,10 +23,10 @@ type ListAppointmentsResponse struct {
 }
 
 //encore:api public method=GET path=/trainers/:trainerID/appointments
-func ListAppointments(ctx context.Context, trainerID int32) (*ListAppointmentsResponse, error) {
+func (s *Service) ListAppointments(ctx context.Context, trainerID int32) (*ListAppointmentsResponse, error) {
 	eb := errs.B()
 
-	rows, err := query.GetAppointmentsByTrainer(ctx, trainerID)
+	rows, err := s.querier.GetAppointmentsByTrainer(ctx, trainerID)
 	if err != nil {
 		return nil, eb.Cause(err).Code(errs.Unavailable).Msg("failed to load appointments").Err()
 	}

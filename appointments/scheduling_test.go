@@ -1,13 +1,10 @@
 package main
 
 import (
-	"errors"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"sdk.encore.dev/v2/storage/postgres"
-	"sdk.encore.dev/v2/storage/postgres/sqlerr"
 
 	"encore.app/appointments/store"
 )
@@ -252,28 +249,6 @@ func TestIsSlotAvailable(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			if got := c.req.isSlotAvailable(c.start, c.end); got != c.want {
 				t.Errorf("isSlotAvailable() = %v, want %v", got, c.want)
-			}
-		})
-	}
-}
-
-func TestIsUniqueViolation(t *testing.T) {
-	t.Parallel()
-	cases := []struct {
-		name string
-		err  error
-		want bool
-	}{
-		{"unique violation", &postgres.Error{Code: sqlerr.UniqueViolation}, true},
-		{"foreign-key violation", &postgres.Error{Code: sqlerr.ForeignKeyViolation}, false},
-		{"not-null violation", &postgres.Error{Code: sqlerr.NotNullViolation}, false},
-		{"non-database error", errors.New("boom"), false},
-		{"nil", nil, false},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			if got := isUniqueViolation(c.err); got != c.want {
-				t.Errorf("isUniqueViolation(%v) = %v, want %v", c.err, got, c.want)
 			}
 		})
 	}

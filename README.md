@@ -121,7 +121,7 @@ Encore spins up an isolated test database (auto-migrated, separate from
 your dev DB), then runs the full Go test suite. ~17 tests / ~28 subtests
 covering:
 
-- **Pure-function unit tests** ([helpers_test.go](appointments/helpers_test.go))
+- **Pure-function unit tests** ([scheduling_test.go](appointments/scheduling_test.go))
   for `generateSlots`, `withinAvailability`, `blocksFromRows`,
   `isUniqueViolation` — table-driven, no DB.
 - **Handler tests** ([book_test.go](appointments/book_test.go),
@@ -246,7 +246,7 @@ defensive code disappear:
 
 ### Slot generation — hash-set lookup, single pass
 
-`generateSlots` ([appointments/helpers.go](appointments/helpers.go)) takes a
+`generateSlots` ([appointments/scheduling.go](appointments/scheduling.go)) takes a
 `slotRequest` params struct (range bounds, trainer timezone, booked set, and
 current time snapshot) and builds 30-minute slots day-by-day. Each candidate
 is filtered through `req.isSlotAvailable(start, end)`, a method on
@@ -342,7 +342,7 @@ untouched.
    may offer 90-min sessions" — business rules the database has no
    opinion on.
 
-4. **Slot generation in [helpers.go](appointments/helpers.go).** The
+4. **Slot generation in [scheduling.go](appointments/scheduling.go).** The
    booked set becomes a *covered cells* set: for each booking, mark every
    30-min cell it occupies. A 60-min booking at 9:00 marks {9:00, 9:30}.
    Lookup stays O(1):

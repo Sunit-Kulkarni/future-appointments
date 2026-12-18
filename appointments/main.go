@@ -1,24 +1,20 @@
-// The appointments service owns trainer availability, slot generation, and
-// bookings. It runs on Encore's v2 Go SDK: main serves a net/http mux through
-// encore.Run, which adds tracing and graceful shutdown.
+// Appointments serves trainer availability, slots and bookings.
 package main
 
 import (
 	"log"
 	"net/http"
 	"time"
-	_ "time/tzdata" // embed the IANA tz database so minimal containers can load trainer zones
+	_ "time/tzdata" // tz data for minimal images
 
 	encore "sdk.encore.dev/v2"
 )
 
-// SlotDuration is the length of every appointment and bookable slot.
+// SlotDuration is the length of every appointment.
 const SlotDuration = 30 * time.Minute
 
 func main() {
 	mux := http.NewServeMux()
-	// Endpoints are registered here as they are ported (SUN-4).
-
 	if err := encore.Run(mux); err != nil {
 		log.Fatal(err)
 	}

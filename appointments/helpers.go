@@ -9,7 +9,7 @@ import (
 	"encore.app/appointments/store"
 )
 
-// bookableSlot is one free 30-minute slot, in the trainer's local zone.
+// bookableSlot is a free slot in the trainer's zone.
 type bookableSlot struct {
 	Start time.Time
 	End   time.Time
@@ -120,8 +120,6 @@ func withinAvailability(localStart, localEnd time.Time, blocks []availabilityBlo
 	return false
 }
 
-// isUniqueViolation reports whether err is a unique-constraint violation,
-// such as a second booking for the same trainer and start time.
 func isUniqueViolation(err error) bool {
 	return postgres.ErrCode(err) == sqlerr.UniqueViolation
 }

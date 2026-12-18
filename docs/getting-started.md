@@ -2,12 +2,12 @@
 
 ## Prerequisites
 
-| Tool | Version | Install |
-| --- | --- | --- |
-| Go | 1.27.4 or later | <https://go.dev/dl/> |
-| Encore CLI | 2.0.6 or later | `brew install encoredev/tap/encore` (other platforms: <https://encore.dev/docs/install>) |
+| Tool | Version |
+| --- | --- |
+| [Go](https://go.dev/dl/) | 1.27.4+ |
+| [Encore CLI](https://encore.dev/docs/install) | 2.0.6+ (`brew install encoredev/tap/encore`) |
 
-No Docker needed: the Encore v2 CLI runs Postgres itself.
+Docker is not required.
 
 ## Run
 
@@ -15,29 +15,26 @@ No Docker needed: the Encore v2 CLI runs Postgres itself.
 encore run
 ```
 
-Encore builds the `appointments` service, provisions its Postgres database and applies
-[`appointments/migrations`](../appointments/migrations). It prints the app port (usually
-<http://localhost:4000>) and the dev dashboard URL; `encore status` shows them again.
+Provisions Postgres, applies [migrations](../appointments/migrations) and serves the API. `encore status` shows the URLs.
 
-## Seed local data
+## Seed
 
 ```bash
 encore exec go run ./appointments/cmd/seed
 ```
 
-Loads 3 trainers, 10 users, Mon–Fri 08:00–17:00 availability and the historical
-appointments. Safe to run again: existing rows are kept.
+Loads trainers, users, availability and sample appointments. Safe to rerun.
 
-## Test and check
+## Test
 
 ```bash
-go test ./...   # unit tests
+go test ./...
 go vet ./...
 ```
 
-## Inspect the database
+## Database
 
 ```bash
 encore postgres shell --database appointments
-encore postgres reset --database appointments    # drop local data, then reseed
+encore postgres reset --database appointments
 ```

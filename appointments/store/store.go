@@ -1,6 +1,4 @@
-// Package store holds the appointments service's SQL queries, hand-written
-// against postgres.Queryable so callers choose the privileges (a read or write
-// DatabaseRef) or run them inside a transaction.
+// Package store holds the appointments service's SQL queries.
 package store
 
 import (
@@ -11,7 +9,7 @@ import (
 	"sdk.encore.dev/v2/storage/postgres"
 )
 
-// Queries runs the service's queries against one handle.
+// Queries runs queries against a database handle or transaction.
 type Queries struct {
 	q postgres.Queryable
 }
@@ -26,12 +24,11 @@ type Trainer struct {
 	ID       int32
 	Name     string
 	Email    string
-	Timezone string // IANA zone name
+	Timezone string
 }
 
-// Availability is one bookable window for a trainer on a weekday, in the
-// trainer's local wall-clock time. StartTime and EndTime are both invalid
-// (NULL) on days the trainer does not work.
+// Availability is a trainer's working window on a weekday, in local time.
+// StartTime and EndTime are NULL on days off.
 type Availability struct {
 	ID        int32
 	TrainerID int32
@@ -50,8 +47,7 @@ type Appointment struct {
 	CreatedAt time.Time
 }
 
-// TrainerAppointment is an appointment joined with its trainer's and user's
-// names, as a trainer's appointment list shows it.
+// TrainerAppointment is an appointment with its trainer and user names.
 type TrainerAppointment struct {
 	ID              int64
 	StartsAt        time.Time
@@ -64,8 +60,7 @@ type TrainerAppointment struct {
 	UserName        string
 }
 
-// TrainerByID returns the trainer with the given id, or an error matching
-// postgres.ErrNoRows if there is none.
+// TrainerByID returns postgres.ErrNoRows if the trainer does not exist.
 func (s *Queries) TrainerByID(ctx context.Context, id int32) (Trainer, error) {
 	var t Trainer
 	err := s.q.QueryRow(ctx, `
@@ -76,8 +71,7 @@ func (s *Queries) TrainerByID(ctx context.Context, id int32) (Trainer, error) {
 	return t, err
 }
 
-// AvailabilityByTrainer returns every availability row for a trainer,
-// ordered by weekday and start time.
+// AvailabilityByTrainer is ordered by weekday and start time.
 func (s *Queries) AvailabilityByTrainer(ctx context.Context, trainerID int32) ([]Availability, error) {
 	rows, err := s.q.Query(ctx, `
 		SELECT id, trainer_id, weekday, start_time, end_time
@@ -88,8 +82,7 @@ func (s *Queries) AvailabilityByTrainer(ctx context.Context, trainerID int32) ([
 	return collect(rows, err, scanAvailability)
 }
 
-// AvailabilityByTrainerAndWeekday returns a trainer's availability rows for
-// one weekday, ordered by start time.
+// AvailabilityByTrainerAndWeekday is ordered by start time.
 func (s *Queries) AvailabilityByTrainerAndWeekday(ctx context.Context, trainerID int32, weekday time.Weekday) ([]Availability, error) {
 	rows, err := s.q.Query(ctx, `
 		SELECT id, trainer_id, weekday, start_time, end_time
@@ -100,9 +93,7 @@ func (s *Queries) AvailabilityByTrainerAndWeekday(ctx context.Context, trainerID
 	return collect(rows, err, scanAvailability)
 }
 
-// InsertAppointment books an appointment. A booking that collides with an
-// existing one for the same trainer and start time fails with an error for
-// which postgres.ErrCode reports sqlerr.UniqueViolation.
+// InsertAppointment fails with sqlerr.UniqueViolation if the slot is taken.
 func (s *Queries) InsertAppointment(ctx context.Context, trainerID, userID int32, startsAt, endsAt time.Time) (Appointment, error) {
 	var a Appointment
 	err := s.q.QueryRow(ctx, `
@@ -114,8 +105,7 @@ func (s *Queries) InsertAppointment(ctx context.Context, trainerID, userID int32
 	return a, err
 }
 
-// AppointmentsByTrainer returns a trainer's appointments with trainer and
-// user names, ordered by start time.
+// AppointmentsByTrainer is ordered by start time.
 func (s *Queries) AppointmentsByTrainer(ctx context.Context, trainerID int32) ([]TrainerAppointment, error) {
 	rows, err := s.q.Query(ctx, `
 		SELECT a.id, a.starts_at, a.ends_at, a.created_at,
@@ -134,8 +124,7 @@ func (s *Queries) AppointmentsByTrainer(ctx context.Context, trainerID int32) ([
 	})
 }
 
-// AppointmentsByTrainerBetween returns a trainer's appointments that lie
-// entirely within [from, to], ordered by start time.
+// AppointmentsByTrainerBetween returns appointments within [from, to], ordered by start time.
 func (s *Queries) AppointmentsByTrainerBetween(ctx context.Context, trainerID int32, from, to time.Time) ([]Appointment, error) {
 	rows, err := s.q.Query(ctx, `
 		SELECT id, trainer_id, user_id, starts_at, ends_at, created_at
@@ -154,7 +143,6 @@ func scanAvailability(r *postgres.Rows, a *Availability) error {
 	return r.Scan(&a.ID, &a.TrainerID, &a.Weekday, &a.StartTime, &a.EndTime)
 }
 
-// collect scans every row of a query into a slice and closes the rows.
 func collect[T any](rows *postgres.Rows, err error, scan func(*postgres.Rows, *T) error) ([]T, error) {
 	if err != nil {
 		return nil, err

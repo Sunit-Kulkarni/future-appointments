@@ -1,13 +1,8 @@
-// Command seed loads local development data into the appointments database:
-// the static fixtures (trainers, users, weekday availability) and the
-// historical appointments in appointments.json. It is idempotent.
-//
-// Run it against the local app with:
+// Seed loads local development data into the appointments database. Safe to rerun.
 //
 //	encore exec go run ./appointments/cmd/seed
 //
-// It lives inside the service directory because Encore only lets code in a
-// service use that service's database.
+// It lives in the service directory: Encore only allows a service's code to use its database.
 package main
 
 import (
@@ -31,8 +26,6 @@ var fixturesSQL string
 //go:embed appointments.json
 var appointmentsJSON []byte
 
-// seedAppointment matches the on-disk shape of appointments.json, which uses
-// started_at/ended_at.
 type seedAppointment struct {
 	ID        int64     `json:"id"`
 	TrainerID int32     `json:"trainer_id"`
@@ -51,8 +44,7 @@ func main() {
 }
 
 func seed(ctx context.Context) error {
-	// The driver runs one statement per Exec, so split the fixtures file.
-	// Every statement in it ends with ";" at the end of a line.
+	// The driver runs one statement per Exec.
 	for stmt := range strings.SplitSeq(fixturesSQL, ";\n") {
 		if strings.TrimSpace(stmt) == "" {
 			continue
@@ -66,8 +58,6 @@ func seed(ctx context.Context) error {
 	if err := json.Unmarshal(appointmentsJSON, &records); err != nil {
 		return fmt.Errorf("parse appointments.json: %w", err)
 	}
-	// Historical data: inserted directly, bypassing booking validation
-	// (some records fall on weekends).
 	inserted := 0
 	for _, r := range records {
 		res, err := db.Exec(ctx, `

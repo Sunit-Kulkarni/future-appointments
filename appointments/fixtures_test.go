@@ -46,11 +46,13 @@ func serve(ctx context.Context, method, target, body string) *httptest.ResponseR
 // book posts a 30-minute booking starting at start.
 func book(t *testing.T, ctx context.Context, trainerID, userID int32, start time.Time) *httptest.ResponseRecorder {
 	t.Helper()
-	body, err := json.Marshal(BookParams{TrainerID: trainerID, UserID: userID, StartsAt: start, EndsAt: start.Add(SlotDuration)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return serve(ctx, "POST", "/appointments", string(body))
+	return serve(ctx, "POST", "/appointments", bookBody(trainerID, userID, start, start.Add(SlotDuration)))
+}
+
+// bookBody returns a booking request body. A zero time decodes as missing.
+func bookBody(trainerID, userID int32, start, end time.Time) string {
+	b, _ := json.Marshal(BookParams{TrainerID: trainerID, UserID: userID, StartsAt: start, EndsAt: end})
+	return string(b)
 }
 
 // decode checks the status and decodes the JSON body into a T.
@@ -66,13 +68,14 @@ func decode[T any](t *testing.T, rec *httptest.ResponseRecorder, wantStatus int)
 	return v
 }
 
-// wantError checks the status and error code of an error response.
-func wantError(t *testing.T, rec *httptest.ResponseRecorder, wantStatus int, wantCode string) {
+// wantError checks the status and error code of an error response and returns its message.
+func wantError(t *testing.T, rec *httptest.ResponseRecorder, wantStatus int, wantCode string) string {
 	t.Helper()
-	got := decode[struct{ Code string }](t, rec, wantStatus)
+	got := decode[struct{ Code, Message string }](t, rec, wantStatus)
 	if got.Code != wantCode {
 		t.Errorf("code = %q, want %q; body: %s", got.Code, wantCode, rec.Body)
 	}
+	return got.Message
 }
 
 // futureWeekday returns midnight Pacific on a weekday about 60 days ahead.

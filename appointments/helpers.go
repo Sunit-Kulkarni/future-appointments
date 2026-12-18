@@ -27,7 +27,7 @@ type slotRequest struct {
 func (req slotRequest) isSlotAvailable(start, end time.Time) bool {
 	_, taken := req.Booked[start.Unix()]
 	inWindow := !start.Before(req.RangeStart) && !end.After(req.RangeEnd)
-	future   := !start.Before(req.Now)
+	future := !start.Before(req.Now)
 	return inWindow && future && !taken
 }
 
@@ -74,15 +74,15 @@ func generateSlots(
 	var slots []bookableSlot
 
 	startLocal := req.RangeStart.In(req.TrainerLoc)
-	endLocal   := req.RangeEnd.In(req.TrainerLoc)
+	endLocal := req.RangeEnd.In(req.TrainerLoc)
 
-	day  := time.Date(startLocal.Year(), startLocal.Month(), startLocal.Day(), 0, 0, 0, 0, req.TrainerLoc)
+	day := time.Date(startLocal.Year(), startLocal.Month(), startLocal.Day(), 0, 0, 0, 0, req.TrainerLoc)
 	last := time.Date(endLocal.Year(), endLocal.Month(), endLocal.Day(), 0, 0, 0, 0, req.TrainerLoc)
 
 	for !day.After(last) {
 		for _, b := range byWeekday[day.Weekday()] {
 			slotStart := time.Date(day.Year(), day.Month(), day.Day(), b.startHour, b.startMin, 0, 0, req.TrainerLoc)
-			blockEnd  := time.Date(day.Year(), day.Month(), day.Day(), b.endHour, b.endMin, 0, 0, req.TrainerLoc)
+			blockEnd := time.Date(day.Year(), day.Month(), day.Day(), b.endHour, b.endMin, 0, 0, req.TrainerLoc)
 			for {
 				slotEnd := slotStart.Add(SlotDuration)
 				if slotEnd.After(blockEnd) {

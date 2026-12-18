@@ -10,7 +10,7 @@ import (
 )
 
 func TestBook_HappyPath(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	mon := futureWeekday(t)
 	loc := mon.Location()
 	start := time.Date(mon.Year(), mon.Month(), mon.Day(), 9, 0, 0, 0, loc)
@@ -39,7 +39,7 @@ func TestBook_HappyPath(t *testing.T) {
 }
 
 func TestBook_DuplicateReturnsAlreadyExists(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	mon := futureWeekday(t)
 	loc := mon.Location()
 	start := time.Date(mon.Year(), mon.Month(), mon.Day(), 10, 0, 0, 0, loc)
@@ -62,6 +62,7 @@ func TestBook_DuplicateReturnsAlreadyExists(t *testing.T) {
 }
 
 func TestBook_UnknownTrainerReturnsNotFound(t *testing.T) {
+	newTestService(t)
 	mon := futureWeekday(t)
 	start := time.Date(mon.Year(), mon.Month(), mon.Day(), 9, 0, 0, 0, mon.Location())
 	_, err := Book(context.Background(), &BookParams{
@@ -74,6 +75,7 @@ func TestBook_UnknownTrainerReturnsNotFound(t *testing.T) {
 }
 
 func TestBook_Validation(t *testing.T) {
+	newTestService(t)
 	mon := futureWeekday(t)
 	sat := futureWeekend(t)
 	loc := mon.Location()
@@ -82,62 +84,62 @@ func TestBook_Validation(t *testing.T) {
 	}
 
 	cases := []struct {
-		name             string
-		starts, ends     time.Time
+		name              string
+		starts, ends      time.Time
 		trainerID, userID int32
-		wantCode         errs.ErrCode
+		wantCode          errs.ErrCode
 	}{
 		{
-			name: "weekend Saturday",
+			name:   "weekend Saturday",
 			starts: at(sat, 9, 0), ends: at(sat, 9, 30),
 			trainerID: 1, userID: 1,
 			wantCode: errs.InvalidArgument,
 		},
 		{
-			name: "before business hours",
+			name:   "before business hours",
 			starts: at(mon, 7, 30), ends: at(mon, 8, 0),
 			trainerID: 1, userID: 1,
 			wantCode: errs.InvalidArgument,
 		},
 		{
-			name: "after business hours",
+			name:   "after business hours",
 			starts: at(mon, 17, 0), ends: at(mon, 17, 30),
 			trainerID: 1, userID: 1,
 			wantCode: errs.InvalidArgument,
 		},
 		{
-			name: "duration 45 minutes",
+			name:   "duration 45 minutes",
 			starts: at(mon, 11, 0), ends: at(mon, 11, 45),
 			trainerID: 1, userID: 1,
 			wantCode: errs.InvalidArgument,
 		},
 		{
-			name: "off-boundary :15",
+			name:   "off-boundary :15",
 			starts: at(mon, 9, 15), ends: at(mon, 9, 45),
 			trainerID: 1, userID: 1,
 			wantCode: errs.InvalidArgument,
 		},
 		{
-			name: "in the past",
-			starts: time.Date(2019, 2, 4, 9, 0, 0, 0, loc),
-			ends:   time.Date(2019, 2, 4, 9, 30, 0, 0, loc),
+			name:      "in the past",
+			starts:    time.Date(2019, 2, 4, 9, 0, 0, 0, loc),
+			ends:      time.Date(2019, 2, 4, 9, 30, 0, 0, loc),
 			trainerID: 1, userID: 1,
 			wantCode: errs.InvalidArgument,
 		},
 		{
-			name: "missing trainer_id",
+			name:   "missing trainer_id",
 			starts: at(mon, 9, 0), ends: at(mon, 9, 30),
 			trainerID: 0, userID: 1,
 			wantCode: errs.InvalidArgument,
 		},
 		{
-			name: "missing user_id",
+			name:   "missing user_id",
 			starts: at(mon, 9, 0), ends: at(mon, 9, 30),
 			trainerID: 1, userID: 0,
 			wantCode: errs.InvalidArgument,
 		},
 		{
-			name: "zero starts_at",
+			name:   "zero starts_at",
 			starts: time.Time{}, ends: at(mon, 9, 30),
 			trainerID: 1, userID: 1,
 			wantCode: errs.InvalidArgument,

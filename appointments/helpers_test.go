@@ -95,10 +95,10 @@ func TestWithinAvailability(t *testing.T) {
 	}
 
 	cases := []struct {
-		name           string
-		start, end     time.Time
-		blocks         []availabilityBlock
-		wantWithin     bool
+		name       string
+		start, end time.Time
+		blocks     []availabilityBlock
+		wantWithin bool
 	}{
 		{"inside block", at(9, 0), at(9, 30), blocks, true},
 		{"exactly at start", at(8, 0), at(8, 30), blocks, true},
@@ -220,10 +220,10 @@ func TestIsSlotAvailable(t *testing.T) {
 	t.Parallel()
 	loc, _ := time.LoadLocation("America/Los_Angeles")
 	rangeStart := time.Date(2026, 5, 4, 8, 0, 0, 0, loc)
-	rangeEnd   := time.Date(2026, 5, 4, 17, 0, 0, 0, loc)
-	past       := time.Date(2000, 1, 1, 0, 0, 0, 0, loc)
-	slotS      := time.Date(2026, 5, 4, 9, 0, 0, 0, loc)
-	slotE      := slotS.Add(SlotDuration)
+	rangeEnd := time.Date(2026, 5, 4, 17, 0, 0, 0, loc)
+	past := time.Date(2000, 1, 1, 0, 0, 0, 0, loc)
+	slotS := time.Date(2026, 5, 4, 9, 0, 0, 0, loc)
+	slotE := slotS.Add(SlotDuration)
 
 	base := slotRequest{
 		RangeStart: rangeStart,

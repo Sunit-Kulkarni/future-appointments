@@ -33,6 +33,15 @@ var (
 	query = db.New(pgxdb)
 )
 
+//encore:service
+type Service struct {
+	querier *db.Queries
+}
+
+func initService() (*Service, error) {
+	return &Service{querier: query}, nil
+}
+
 //go:embed db/fixtures.sql
 var fixturesSQL string
 
@@ -53,9 +62,9 @@ func init() {
 	if encore.Meta().Environment.Cloud != encore.CloudLocal {
 		return
 	}
-	// Tests run in a separate test database and load fixtures synchronously
-	// from TestMain — skip the background seed to avoid racing with table
-	// truncation between tests.
+	// Each test creates its own isolated database and loads fixtures into it
+	// (see newTestService in main_test.go) — skip the background seed so
+	// tests have full control over DB state.
 	if encore.Meta().Environment.Type == encore.EnvTest {
 		return
 	}

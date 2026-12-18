@@ -9,7 +9,7 @@ import (
 )
 
 func TestGetSlots_BusinessHoursMonday(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	mon := futureWeekday(t)
 	end := mon.Add(24 * time.Hour)
 
@@ -29,7 +29,7 @@ func TestGetSlots_BusinessHoursMonday(t *testing.T) {
 }
 
 func TestGetSlots_WeekendIsEmpty(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	sat := futureWeekend(t)
 	resp, err := GetSlots(context.Background(), 1, &GetSlotsParams{
 		StartsAt: sat,
@@ -44,7 +44,7 @@ func TestGetSlots_WeekendIsEmpty(t *testing.T) {
 }
 
 func TestGetSlots_ExcludesBookedSlot(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	mon := futureWeekday(t)
 	end := mon.Add(24 * time.Hour)
 	loc := mon.Location()
@@ -78,7 +78,7 @@ func TestGetSlots_ExcludesBookedSlot(t *testing.T) {
 }
 
 func TestGetSlots_TimezoneOverride(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	mon := futureWeekday(t)
 	end := mon.Add(24 * time.Hour)
 
@@ -106,9 +106,10 @@ func TestGetSlots_TimezoneOverride(t *testing.T) {
 }
 
 func TestGetSlots_RequiredParams(t *testing.T) {
+	newTestService(t)
 	cases := []struct {
-		name             string
-		starts, ends     time.Time
+		name         string
+		starts, ends time.Time
 	}{
 		{"missing starts_at", time.Time{}, futureWeekday(t).Add(24 * time.Hour)},
 		{"missing ends_at", futureWeekday(t), time.Time{}},
@@ -127,6 +128,7 @@ func TestGetSlots_RequiredParams(t *testing.T) {
 }
 
 func TestGetSlots_UnknownTimezoneIsInvalid(t *testing.T) {
+	newTestService(t)
 	mon := futureWeekday(t)
 	_, err := GetSlots(context.Background(), 1, &GetSlotsParams{
 		StartsAt: mon, EndsAt: mon.Add(24 * time.Hour),

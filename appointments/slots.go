@@ -34,7 +34,7 @@ type GetSlotsResponse struct {
 }
 
 //encore:api public method=GET path=/trainers/:trainerID/slots
-func GetSlots(ctx context.Context, trainerID int32, p *GetSlotsParams) (*GetSlotsResponse, error) {
+func (s *Service) GetSlots(ctx context.Context, trainerID int32, p *GetSlotsParams) (*GetSlotsResponse, error) {
 	eb := errs.B()
 
 	if p.StartsAt.IsZero() || p.EndsAt.IsZero() {
@@ -44,7 +44,7 @@ func GetSlots(ctx context.Context, trainerID int32, p *GetSlotsParams) (*GetSlot
 		return nil, eb.Code(errs.InvalidArgument).Msg("starts_at must be before ends_at").Err()
 	}
 
-	trainer, err := query.GetTrainerByID(ctx, trainerID)
+	trainer, err := s.querier.GetTrainerByID(ctx, trainerID)
 	if err != nil {
 		return nil, eb.Cause(err).Code(errs.NotFound).Msg("trainer not found").Err()
 	}
@@ -62,7 +62,7 @@ func GetSlots(ctx context.Context, trainerID int32, p *GetSlotsParams) (*GetSlot
 		}
 	}
 
-	availRows, err := query.GetAvailabilityByTrainer(ctx, trainerID)
+	availRows, err := s.querier.GetAvailabilityByTrainer(ctx, trainerID)
 	if err != nil {
 		return nil, eb.Cause(err).Code(errs.Unavailable).Msg("failed to load availability").Err()
 	}
@@ -76,7 +76,7 @@ func GetSlots(ctx context.Context, trainerID int32, p *GetSlotsParams) (*GetSlot
 		byWeekday[row.Weekday] = append(byWeekday[row.Weekday], block)
 	}
 
-	bookedRows, err := query.GetAppointmentsByTrainerBetween(ctx, db.GetAppointmentsByTrainerBetweenParams{
+	bookedRows, err := s.querier.GetAppointmentsByTrainerBetween(ctx, db.GetAppointmentsByTrainerBetweenParams{
 		TrainerID: trainerID,
 		StartsAt:  pgtype.Timestamptz{Time: p.StartsAt, Valid: true},
 		EndsAt:    pgtype.Timestamptz{Time: p.EndsAt, Valid: true},

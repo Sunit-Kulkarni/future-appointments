@@ -8,7 +8,7 @@ import (
 )
 
 func TestListAppointments_EmptyTrainerReturnsEmpty(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	resp, err := ListAppointments(context.Background(), 2)
 	if err != nil {
 		t.Fatalf("ListAppointments: %v", err)
@@ -19,7 +19,7 @@ func TestListAppointments_EmptyTrainerReturnsEmpty(t *testing.T) {
 }
 
 func TestListAppointments_JoinAndOrder(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	mon := futureWeekday(t)
 	loc := mon.Location()
 
@@ -71,7 +71,7 @@ func TestListAppointments_JoinAndOrder(t *testing.T) {
 }
 
 func TestListAppointments_TimesInTrainerLocalZone(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	mon := futureWeekday(t)
 	loc := mon.Location()
 	start := time.Date(mon.Year(), mon.Month(), mon.Day(), 14, 0, 0, 0, loc)

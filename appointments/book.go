@@ -14,21 +14,21 @@ import (
 type BookParams struct {
 	TrainerID int32     `json:"trainer_id"`
 	UserID    int32     `json:"user_id"`
-	StartsAt time.Time `json:"starts_at"`
-	EndsAt   time.Time `json:"ends_at"`
+	StartsAt  time.Time `json:"starts_at"`
+	EndsAt    time.Time `json:"ends_at"`
 }
 
 type Appointment struct {
 	ID        int64  `json:"id"`
 	TrainerID int32  `json:"trainer_id"`
 	UserID    int32  `json:"user_id"`
-	StartsAt string `json:"starts_at"`
-	EndsAt   string `json:"ends_at"`
+	StartsAt  string `json:"starts_at"`
+	EndsAt    string `json:"ends_at"`
 	Timezone  string `json:"timezone"`
 }
 
 //encore:api public method=POST path=/appointments
-func Book(ctx context.Context, p *BookParams) (*Appointment, error) {
+func (s *Service) Book(ctx context.Context, p *BookParams) (*Appointment, error) {
 	eb := errs.B()
 
 	if p.TrainerID == 0 || p.UserID == 0 {
@@ -38,7 +38,7 @@ func Book(ctx context.Context, p *BookParams) (*Appointment, error) {
 		return nil, eb.Code(errs.InvalidArgument).Msg("starts_at and ends_at are required").Err()
 	}
 
-	trainer, err := query.GetTrainerByID(ctx, p.TrainerID)
+	trainer, err := s.querier.GetTrainerByID(ctx, p.TrainerID)
 	if err != nil {
 		return nil, eb.Cause(err).Code(errs.NotFound).Msg("trainer not found").Err()
 	}
@@ -61,7 +61,7 @@ func Book(ctx context.Context, p *BookParams) (*Appointment, error) {
 		return nil, eb.Code(errs.InvalidArgument).Msg("starts_at must align to a :00 or :30 boundary").Err()
 	}
 
-	availRows, err := query.GetAvailabilityByTrainerAndWeekday(ctx, db.GetAvailabilityByTrainerAndWeekdayParams{
+	availRows, err := s.querier.GetAvailabilityByTrainerAndWeekday(ctx, db.GetAvailabilityByTrainerAndWeekdayParams{
 		TrainerID: p.TrainerID,
 		Weekday:   localStart.Weekday(),
 	})
@@ -82,7 +82,7 @@ func Book(ctx context.Context, p *BookParams) (*Appointment, error) {
 	// mode is identical starts_at, which the index rejects atomically. A
 	// SELECT-then-INSERT pair would only add a TOCTOU window. See README
 	// "Algorithm & concurrency".
-	created, err := query.InsertAppointment(ctx, db.InsertAppointmentParams{
+	created, err := s.querier.InsertAppointment(ctx, db.InsertAppointmentParams{
 		TrainerID: p.TrainerID,
 		UserID:    p.UserID,
 		StartsAt:  pgtype.Timestamptz{Time: p.StartsAt, Valid: true},
@@ -99,8 +99,8 @@ func Book(ctx context.Context, p *BookParams) (*Appointment, error) {
 		ID:        created.ID,
 		TrainerID: created.TrainerID,
 		UserID:    created.UserID,
-		StartsAt: created.StartsAt.Time.In(loc).Format(time.RFC3339),
-		EndsAt:   created.EndsAt.Time.In(loc).Format(time.RFC3339),
+		StartsAt:  created.StartsAt.Time.In(loc).Format(time.RFC3339),
+		EndsAt:    created.EndsAt.Time.In(loc).Format(time.RFC3339),
 		Timezone:  trainer.Timezone,
 	}, nil
 }

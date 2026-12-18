@@ -1,5 +1,11 @@
 {
   "$schema": "https://encore.dev/schemas/service.schema.json",
   "name": "appointments",
-  "lang": "go"
+  "lang": "go",
+  "api": {
+    "specs": [
+      { "type": "http", "prefix": "/trainers", "methods": ["GET"] },
+      { "type": "http", "prefix": "/appointments", "methods": ["POST"] }
+    ]
+  }
 }

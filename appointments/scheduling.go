@@ -3,9 +3,6 @@ package main
 import (
 	"time"
 
-	"sdk.encore.dev/v2/storage/postgres"
-	"sdk.encore.dev/v2/storage/postgres/sqlerr"
-
 	"encore.app/appointments/store"
 )
 
@@ -118,8 +115,4 @@ func withinAvailability(localStart, localEnd time.Time, blocks []availabilityBlo
 		}
 	}
 	return false
-}
-
-func isUniqueViolation(err error) bool {
-	return postgres.ErrCode(err) == sqlerr.UniqueViolation
 }

@@ -108,8 +108,8 @@ func TestGetSlots_TimezoneOverride(t *testing.T) {
 func TestGetSlots_RequiredParams(t *testing.T) {
 	newTestService(t)
 	cases := []struct {
-		name             string
-		starts, ends     time.Time
+		name         string
+		starts, ends time.Time
 	}{
 		{"missing starts_at", time.Time{}, futureWeekday(t).Add(24 * time.Hour)},
 		{"missing ends_at", futureWeekday(t), time.Time{}},

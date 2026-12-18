@@ -14,16 +14,16 @@ import (
 type BookParams struct {
 	TrainerID int32     `json:"trainer_id"`
 	UserID    int32     `json:"user_id"`
-	StartsAt time.Time `json:"starts_at"`
-	EndsAt   time.Time `json:"ends_at"`
+	StartsAt  time.Time `json:"starts_at"`
+	EndsAt    time.Time `json:"ends_at"`
 }
 
 type Appointment struct {
 	ID        int64  `json:"id"`
 	TrainerID int32  `json:"trainer_id"`
 	UserID    int32  `json:"user_id"`
-	StartsAt string `json:"starts_at"`
-	EndsAt   string `json:"ends_at"`
+	StartsAt  string `json:"starts_at"`
+	EndsAt    string `json:"ends_at"`
 	Timezone  string `json:"timezone"`
 }
 
@@ -99,8 +99,8 @@ func (s *Service) Book(ctx context.Context, p *BookParams) (*Appointment, error)
 		ID:        created.ID,
 		TrainerID: created.TrainerID,
 		UserID:    created.UserID,
-		StartsAt: created.StartsAt.Time.In(loc).Format(time.RFC3339),
-		EndsAt:   created.EndsAt.Time.In(loc).Format(time.RFC3339),
+		StartsAt:  created.StartsAt.Time.In(loc).Format(time.RFC3339),
+		EndsAt:    created.EndsAt.Time.In(loc).Format(time.RFC3339),
 		Timezone:  trainer.Timezone,
 	}, nil
 }

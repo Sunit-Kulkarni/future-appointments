@@ -13,8 +13,8 @@ type AppointmentDetail struct {
 	TrainerName string `json:"trainer_name"`
 	UserID      int32  `json:"user_id"`
 	UserName    string `json:"user_name"`
-	StartsAt   string `json:"starts_at"`
-	EndsAt     string `json:"ends_at"`
+	StartsAt    string `json:"starts_at"`
+	EndsAt      string `json:"ends_at"`
 	Timezone    string `json:"timezone"`
 }
 
@@ -48,8 +48,8 @@ func (s *Service) ListAppointments(ctx context.Context, trainerID int32) (*ListA
 			TrainerName: r.TrainerName,
 			UserID:      r.UserID,
 			UserName:    r.UserName,
-			StartsAt:   r.StartsAt.Time.In(loc).Format(time.RFC3339),
-			EndsAt:     r.EndsAt.Time.In(loc).Format(time.RFC3339),
+			StartsAt:    r.StartsAt.Time.In(loc).Format(time.RFC3339),
+			EndsAt:      r.EndsAt.Time.In(loc).Format(time.RFC3339),
 			Timezone:    r.TrainerTimezone,
 		})
 	}

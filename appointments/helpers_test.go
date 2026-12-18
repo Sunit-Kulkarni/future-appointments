@@ -1,18 +1,19 @@
-package appointments
+package main
 
 import (
 	"errors"
 	"testing"
 	"time"
 
-	"encore.app/appointments/db"
-
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
+	"sdk.encore.dev/v2/storage/postgres"
+	"sdk.encore.dev/v2/storage/postgres/sqlerr"
+
+	"encore.app/appointments/store"
 )
 
 // pgTime constructs a pgtype.Time from hour/minute (the only fields that
-// blocksFromRows reads), matching what sqlc would yield for a TIME column.
+// blocksFromRows reads), matching what a TIME column scans into.
 func pgTime(h, m int) pgtype.Time {
 	return pgtype.Time{Microseconds: int64((h*3600 + m*60) * 1_000_000), Valid: true}
 }
@@ -20,7 +21,7 @@ func pgTime(h, m int) pgtype.Time {
 func TestBlocksFromRows(t *testing.T) {
 	t.Parallel()
 
-	rows := []db.Availability{
+	rows := []store.Availability{
 		// Unavailable day — should be skipped.
 		{StartTime: pgtype.Time{Valid: false}, EndTime: pgtype.Time{Valid: false}},
 		// Standard 8–17 block.
@@ -46,7 +47,7 @@ func TestBlockFromRow(t *testing.T) {
 	t.Parallel()
 
 	t.Run("valid 8-17 block", func(t *testing.T) {
-		row := db.Availability{StartTime: pgTime(8, 0), EndTime: pgTime(17, 0)}
+		row := store.Availability{StartTime: pgTime(8, 0), EndTime: pgTime(17, 0)}
 		got, ok := blockFromRow(row)
 		if !ok {
 			t.Fatal("expected ok=true")
@@ -57,7 +58,7 @@ func TestBlockFromRow(t *testing.T) {
 	})
 
 	t.Run("NULL start_time", func(t *testing.T) {
-		row := db.Availability{StartTime: pgtype.Time{Valid: false}, EndTime: pgTime(17, 0)}
+		row := store.Availability{StartTime: pgtype.Time{Valid: false}, EndTime: pgTime(17, 0)}
 		_, ok := blockFromRow(row)
 		if ok {
 			t.Fatal("expected ok=false for NULL start_time")
@@ -65,7 +66,7 @@ func TestBlockFromRow(t *testing.T) {
 	})
 
 	t.Run("NULL end_time", func(t *testing.T) {
-		row := db.Availability{StartTime: pgTime(8, 0), EndTime: pgtype.Time{Valid: false}}
+		row := store.Availability{StartTime: pgTime(8, 0), EndTime: pgtype.Time{Valid: false}}
 		_, ok := blockFromRow(row)
 		if ok {
 			t.Fatal("expected ok=false for NULL end_time")
@@ -73,7 +74,7 @@ func TestBlockFromRow(t *testing.T) {
 	})
 
 	t.Run("split day 9-12 block", func(t *testing.T) {
-		row := db.Availability{StartTime: pgTime(9, 0), EndTime: pgTime(12, 0)}
+		row := store.Availability{StartTime: pgTime(9, 0), EndTime: pgTime(12, 0)}
 		got, ok := blockFromRow(row)
 		if !ok {
 			t.Fatal("expected ok=true")
@@ -263,10 +264,10 @@ func TestIsUniqueViolation(t *testing.T) {
 		err  error
 		want bool
 	}{
-		{"unique violation 23505", &pgconn.PgError{Code: "23505"}, true},
-		{"foreign-key violation 23503", &pgconn.PgError{Code: "23503"}, false},
-		{"check violation 23514", &pgconn.PgError{Code: "23514"}, false},
-		{"non-pg error", errors.New("boom"), false},
+		{"unique violation", &postgres.Error{Code: sqlerr.UniqueViolation}, true},
+		{"foreign-key violation", &postgres.Error{Code: sqlerr.ForeignKeyViolation}, false},
+		{"not-null violation", &postgres.Error{Code: sqlerr.NotNullViolation}, false},
+		{"non-database error", errors.New("boom"), false},
 		{"nil", nil, false},
 	}
 	for _, c := range cases {

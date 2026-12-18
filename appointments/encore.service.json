@@ -1,0 +1,5 @@
+{
+  "$schema": "https://encore.dev/schemas/service.schema.json",
+  "name": "appointments",
+  "lang": "go"
+}

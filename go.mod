@@ -3,6 +3,7 @@ module encore.app
 go 1.27.4
 
 require (
+	framework.encore.dev/v2 v2.0.6
 	github.com/jackc/pgx/v5 v5.13.0
 	sdk.encore.dev/v2 v2.0.6
 )

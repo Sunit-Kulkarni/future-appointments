@@ -1,12 +1,8 @@
 {
-    "mcpServers": {
-        "encore-mcp": {
-            "args": [
-                "mcp",
-                "run",
-                "--app=future-appointments-p74i"
-            ],
-            "command": "encore"
-        }
+  "mcpServers": {
+    "encore": {
+      "command": "encore",
+      "args": ["mcp"]
     }
+  }
 }

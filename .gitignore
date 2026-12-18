@@ -1,7 +1,3 @@
-/.encore
-encore.gen.go
-encore.gen.cue
-/encore.gen
 # Claude Code: ignore transient/per-machine state, track shared config (CLAUDE.md, settings.json, agents/, skills/, commands/)
 .claude/worktrees/
 .claude/projects/

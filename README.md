@@ -6,6 +6,8 @@ timezone handling.
 
 Built as a Staff Backend take-home for [Future](https://future.co/).
 
+This is the Encore v1 version of the service (`encore.dev` v1.52.1), tagged `v1-final`.
+
 ## Endpoints
 
 | Method | Path                                          | Purpose                                           |
@@ -131,8 +133,10 @@ covering:
   the booked-slot exclusion path, JOIN ordering, and timezone-override
   formatting.
 
-Tests truncate the `appointments` table between cases (shared DB +
-truncation pattern) and use deterministic `futureWeekday` /
+Each handler test gets its own fully-migrated database with fixtures
+loaded (`newTestService` in
+[main_test.go](appointments/main_test.go), via `et.NewTestDatabase` +
+`et.MockService`), and uses deterministic `futureWeekday` /
 `futureWeekend` helpers so they don't depend on the wall clock.
 
 ### 6. Useful commands
@@ -156,8 +160,9 @@ cd appointments && sqlc generate  # regenerate db/*.go after editing query.sql o
 - Built-in tracing + dev dashboard make endpoint debugging trivial.
 - Declarative infra (`sqldb.NewDatabase`) keeps the service definition
   in one place; the same code runs against managed Postgres in any cloud.
-- Pub/Sub and Temporal integrations are first-class — easy upgrade path
-  if this service grows notification or multi-step workflow needs.
+- Pub/Sub is a built-in primitive, and Encore documents how to run
+  Temporal alongside it — easy upgrade path if this service grows
+  notification or multi-step workflow needs.
 
 ## Libraries
 
@@ -210,7 +215,7 @@ Both are gated behind `encore.Meta().Environment.Cloud == encore.CloudLocal`
 *and* skipped when `Environment.Type == encore.EnvTest`. The first gate
 keeps seed code from running in any deployed environment; the second
 keeps the background goroutine from racing against the test suite's
-table-truncation pattern (see "Tests" above).
+per-test database setup (see "Tests" above).
 
 ## Availability model
 
@@ -269,7 +274,7 @@ primary per-row converter. `blocksFromRows` is a thin wrapper over
 A successful booking is a single statement:
 
 ```go
-created, err := query.InsertAppointment(ctx, db.InsertAppointmentParams{...})
+created, err := s.querier.InsertAppointment(ctx, db.InsertAppointmentParams{...})
 if isUniqueViolation(err) {
     return errs.AlreadyExists
 }

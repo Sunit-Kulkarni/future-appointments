@@ -10,7 +10,7 @@ import (
 )
 
 func TestBook_HappyPath(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	mon := futureWeekday(t)
 	loc := mon.Location()
 	start := time.Date(mon.Year(), mon.Month(), mon.Day(), 9, 0, 0, 0, loc)
@@ -39,7 +39,7 @@ func TestBook_HappyPath(t *testing.T) {
 }
 
 func TestBook_DuplicateReturnsAlreadyExists(t *testing.T) {
-	truncateAppointments(t)
+	newTestService(t)
 	mon := futureWeekday(t)
 	loc := mon.Location()
 	start := time.Date(mon.Year(), mon.Month(), mon.Day(), 10, 0, 0, 0, loc)
@@ -62,6 +62,7 @@ func TestBook_DuplicateReturnsAlreadyExists(t *testing.T) {
 }
 
 func TestBook_UnknownTrainerReturnsNotFound(t *testing.T) {
+	newTestService(t)
 	mon := futureWeekday(t)
 	start := time.Date(mon.Year(), mon.Month(), mon.Day(), 9, 0, 0, 0, mon.Location())
 	_, err := Book(context.Background(), &BookParams{
@@ -74,6 +75,7 @@ func TestBook_UnknownTrainerReturnsNotFound(t *testing.T) {
 }
 
 func TestBook_Validation(t *testing.T) {
+	newTestService(t)
 	mon := futureWeekday(t)
 	sat := futureWeekend(t)
 	loc := mon.Location()

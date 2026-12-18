@@ -2,37 +2,38 @@ package appointments
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
+
+	"encore.app/appointments/db"
+
+	"encore.dev/et"
+	"encore.dev/storage/sqldb"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// TestMain loads the static fixtures (trainers/users/availability) once
-// before any test runs. Each test that touches the appointments table is
-// expected to call truncateAppointments at the start to start clean.
+// newTestService gives the calling test its own fully-migrated database
+// (et.NewTestDatabase), loads the static fixtures (trainers/users/
+// availability) into it, and mocks the appointments service to query that
+// database. Every handler test calls this first, so tests never share
+// appointment state and need no truncation step.
 //
-// We deliberately skip the package init() seed in test mode (see
-// appointments.go) so tests have full control over DB state and don't
-// race against a background goroutine.
-func TestMain(m *testing.M) {
+// The package init() seed is skipped in test mode (see appointments.go)
+// so nothing races against this setup.
+func newTestService(t *testing.T) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if _, err := appointmentsDB.Exec(ctx, fixturesSQL); err != nil {
-		panic("test setup: load fixtures: " + err.Error())
+	testDB, err := et.NewTestDatabase(ctx, "appointments")
+	if err != nil {
+		t.Fatalf("create test database: %v", err)
 	}
-	os.Exit(m.Run())
-}
-
-// truncateAppointments removes every row from the appointments table and
-// resets the BIGSERIAL counter, leaving trainers/users/availability intact.
-// Use at the start of any test that exercises Book/ListAppointments/GetSlots
-// where booked-appointment state matters.
-func truncateAppointments(t *testing.T) {
-	t.Helper()
-	if _, err := appointmentsDB.Exec(context.Background(),
-		`TRUNCATE appointments RESTART IDENTITY`); err != nil {
-		t.Fatalf("truncate appointments: %v", err)
+	if _, err := testDB.Exec(ctx, fixturesSQL); err != nil {
+		t.Fatalf("load fixtures into test db: %v", err)
 	}
+	testQuerier := db.New(sqldb.Driver[*pgxpool.Pool](testDB))
+	et.MockService("appointments", &Service{querier: testQuerier})
 }
 
 // futureWeekday returns the next future Monday-Friday calendar date in PT

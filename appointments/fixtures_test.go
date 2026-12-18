@@ -43,15 +43,26 @@ func serve(ctx context.Context, method, target, body string) *httptest.ResponseR
 	return rec
 }
 
-// book posts a 30-minute booking starting at start.
+// signedIn begins the test as user 1, as if the edge gateway had verified a token.
+func signedIn(t *testing.T) context.Context {
+	t.Helper()
+	return asUser(encoretest.Begin(t), 1)
+}
+
+// asUser returns ctx with the caller set to userID.
+func asUser(ctx context.Context, userID int32) context.Context {
+	return currentUser.With(ctx, caller{ID: userID})
+}
+
+// book posts a 30-minute booking starting at start, as userID.
 func book(t *testing.T, ctx context.Context, trainerID, userID int32, start time.Time) *httptest.ResponseRecorder {
 	t.Helper()
-	return serve(ctx, "POST", "/appointments", bookBody(trainerID, userID, start, start.Add(SlotDuration)))
+	return serve(asUser(ctx, userID), "POST", "/appointments", bookBody(trainerID, start, start.Add(SlotDuration)))
 }
 
 // bookBody returns a booking request body. A zero time decodes as missing.
-func bookBody(trainerID, userID int32, start, end time.Time) string {
-	b, _ := json.Marshal(BookParams{TrainerID: trainerID, UserID: userID, StartsAt: start, EndsAt: end})
+func bookBody(trainerID int32, start, end time.Time) string {
+	b, _ := json.Marshal(BookParams{TrainerID: trainerID, StartsAt: start, EndsAt: end})
 	return string(b)
 }
 

@@ -7,10 +7,10 @@ import (
 	"framework.encore.dev/v2/errs"
 )
 
-// BookParams is the request body for booking an appointment.
+// BookParams is the request body for booking an appointment. The booking is
+// for the authenticated user; any user_id in the body is ignored.
 type BookParams struct {
 	TrainerID int32     `json:"trainer_id"`
-	UserID    int32     `json:"user_id"`
 	StartsAt  time.Time `json:"starts_at"`
 	EndsAt    time.Time `json:"ends_at"`
 }
@@ -43,8 +43,12 @@ func (s *server) book(r *http.Request) (*Appointment, error) {
 		return nil, err
 	}
 
-	if p.TrainerID == 0 || p.UserID == 0 {
-		return nil, eb.Code(errs.InvalidArgument).Msg("trainer_id and user_id are required").Err()
+	user, ok := currentUser.Get(ctx)
+	if !ok {
+		return nil, eb.Code(errs.Unauthenticated).Msg("missing user").Err()
+	}
+	if p.TrainerID == 0 {
+		return nil, eb.Code(errs.InvalidArgument).Msg("trainer_id is required").Err()
 	}
 	if p.StartsAt.IsZero() || p.EndsAt.IsZero() {
 		return nil, eb.Code(errs.InvalidArgument).Msg("starts_at and ends_at are required").Err()
@@ -82,7 +86,7 @@ func (s *server) book(r *http.Request) (*Appointment, error) {
 
 	// No overlap check or transaction: appointments are 30 minutes on :00/:30,
 	// so the unique index on (trainer_id, starts_at) rejects every conflict atomically.
-	created, err := s.q.InsertAppointment(ctx, p.TrainerID, p.UserID, p.StartsAt, p.EndsAt)
+	created, err := s.q.InsertAppointment(ctx, p.TrainerID, user.ID, p.StartsAt, p.EndsAt)
 	if err != nil {
 		if errs.Code(err) == errs.AlreadyExists {
 			return nil, eb.Code(errs.AlreadyExists).Msg("slot is already booked").Err()

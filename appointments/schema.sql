@@ -33,3 +33,5 @@ CREATE TABLE appointments (
 
 CREATE UNIQUE INDEX appointments_trainer_time_idx
     ON appointments (trainer_id, starts_at);
+
+CREATE INDEX appointments_created_at_idx ON appointments (created_at);

@@ -44,6 +44,32 @@ The token's `sub` is the user's `users.id`.
 
 Services are unaffected: they only see the `user` field.
 
+## Data policies
+
+The appointments database is tagged `data: phi` and `owner: appointments` ([`appointments/db.go`](../appointments/db.go)). Policies in [`encore.app.json`](../encore.app.json) check the code against these rules:
+
+| Policy | Blocks |
+| --- | --- |
+| `phi-only-owner` | Any service other than the one named in the resource's `owner` tag using a PHI resource directly. Calling the owner's API is the allowed path. |
+| `expose-only-via-edge` | Exposing an endpoint on any gateway except `edge`. |
+| `phi-has-owner` | A PHI resource without an `owner` tag. |
+
+Encore already gives each service only the database access its code uses. The policies stop new code from adding access it shouldn't have.
+
+A violation names the policy and the offending line, and exits 1. For example, `edge` querying the database:
+
+```text
+error[ENC0061]: policy violation in `phi-only-owner`: edge uses PHI resource appointments; only its owner appointments may
+   ╭▸ edge/phi_leak.go:12:12
+   │
+12 │     _, err := appts.Read().Exec(ctx, "SELECT 1")
+   │               ━━━━━━━━━━━━
+
+1 policy finding, 1 blocking
+```
+
+`encore policy check` doesn't build the app, so run it together with `encore check`.
+
 ## Known gaps
 
 - Any signed-in user can list any trainer's appointments (SUN-19).
@@ -51,6 +77,8 @@ Services are unaffected: they only see the `user` field.
 ## Checks
 
 ```bash
+encore policy check    # the data policies; exit 0 when all hold
+encore check           # builds and boots the app
 encore test            # includes systest/, which calls the gateway without valid tokens
 scripts/smoke.sh       # fresh instance: 401 without a token, 200 with one
 ```

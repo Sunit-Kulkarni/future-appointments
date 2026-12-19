@@ -39,6 +39,15 @@ func TestBook_UnknownTrainerReturnsNotFound(t *testing.T) {
 	wantError(t, book(t, ctx, 9999, 1, at(futureWeekday(t), 9, 0)), http.StatusNotFound, "not_found")
 }
 
+func TestBook_UnknownUserReturnsNotFound(t *testing.T) {
+	t.Parallel()
+	ctx := signedIn(t)
+	msg := wantError(t, book(t, ctx, 1, 9999, at(futureWeekday(t), 9, 0)), http.StatusNotFound, "not_found")
+	if msg != "user not found" {
+		t.Errorf("message = %q, want %q", msg, "user not found")
+	}
+}
+
 func TestBook_Validation(t *testing.T) {
 	t.Parallel()
 	ctx := signedIn(t)

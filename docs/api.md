@@ -22,7 +22,7 @@ Lists a trainer's free, future 30-minute slots within a time range.
 | Query parameter | Required | Description |
 | --- | --- | --- |
 | `starts_at` | yes | Start of the range. |
-| `ends_at` | yes | End of the range. Must be after `starts_at`. |
+| `ends_at` | yes | End of the range. Must be after `starts_at`, and at most 31 days later. |
 | `timezone` | no | IANA zone for the returned times. Defaults to the trainer's zone. |
 
 ```bash
@@ -130,7 +130,7 @@ Errors have this body:
 | --- | --- | --- |
 | `invalid_argument` | 400 | A parameter or body field is missing, malformed or fails validation. |
 | `unauthenticated` | 401 | The token is missing or invalid. |
-| `not_found` | 404 | The trainer does not exist. |
+| `not_found` | 404 | The trainer does not exist, or the token's user does not (booking). |
 | `already_exists` | 409 | The slot is already booked. |
 | `unavailable` | 503 | The database could not be read or written. |
 | `internal` | 500 | Unexpected server error. |

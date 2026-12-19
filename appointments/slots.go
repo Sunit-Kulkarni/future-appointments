@@ -14,6 +14,9 @@ import (
 	"encore.app/appointments/store"
 )
 
+// maxSlotRange bounds GET /slots, whose work grows with the range.
+const maxSlotRange = 31 * 24 * time.Hour
+
 // Slot is a bookable 30-minute slot.
 type Slot struct {
 	StartsAt string `json:"starts_at"`
@@ -59,6 +62,9 @@ func (s *server) slots(r *http.Request) (*GetSlotsResponse, error) {
 	}
 	if !startsAt.Before(endsAt) {
 		return nil, eb.Code(errs.InvalidArgument).Msg("starts_at must be before ends_at").Err()
+	}
+	if endsAt.Sub(startsAt) > maxSlotRange {
+		return nil, eb.Code(errs.InvalidArgument).Msg("range must be at most 31 days").Err()
 	}
 
 	_, trainerLoc, err := s.trainer(ctx, trainerID)
@@ -112,16 +118,15 @@ func (s *server) slots(r *http.Request) (*GetSlotsResponse, error) {
 	return &GetSlotsResponse{TrainerID: trainerID, Timezone: respLoc.String(), Slots: out}, nil
 }
 
-// trainer loads a trainer and its timezone. Every lookup error is NotFound, as in v1.
+// trainer loads a trainer and its timezone.
 func (s *server) trainer(ctx context.Context, id int32) (store.Trainer, *time.Location, error) {
 	t, err := s.q.TrainerByID(ctx, id)
+	if errors.Is(err, postgres.ErrNoRows) {
+		// v1's message included pgx's error text.
+		return t, nil, errs.B().Cause(err).Code(errs.NotFound).Msg("trainer not found: no rows in result set").Err()
+	}
 	if err != nil {
-		eb := errs.B().Cause(err).Code(errs.NotFound)
-		if errors.Is(err, postgres.ErrNoRows) {
-			// v1's message included pgx's error text.
-			return t, nil, eb.Msg("trainer not found: no rows in result set").Err()
-		}
-		return t, nil, eb.Msg("trainer not found").Err()
+		return t, nil, errs.B().Cause(err).Code(errs.Unavailable).Msg("failed to load trainer").Err()
 	}
 	loc, err := time.LoadLocation(t.Timezone)
 	if err != nil {

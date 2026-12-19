@@ -38,7 +38,7 @@ Business-hour checks happen in the trainer's timezone; storage is UTC.
 
 ## Free slots
 
-Availability is one row per trainer and weekday, with start and end times in the trainer's zone; `NULL` times mean a day off. Several rows on one day (such as a lunch break) work without a schema change.
+Each availability row is one working window on a weekday, stored as wall-clock `TIME` values read in the trainer's zone; `NULL` times mean a day off. A weekday can have several rows, such as either side of a lunch break.
 
 Every appointment is 30 minutes and starts on :00 or :30, so a slot can only clash with a booking that starts at the same instant. [`generateSlots`](../appointments/scheduling.go) uses that:
 

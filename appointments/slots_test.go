@@ -115,3 +115,13 @@ func TestGetSlots_InvalidRequests(t *testing.T) {
 		})
 	}
 }
+
+func TestGetSlots_DatabaseErrorReturnsUnavailable(t *testing.T) {
+	t.Parallel()
+	// An expired deadline stands in for a database timeout.
+	ctx, cancel := context.WithDeadline(signedIn(t), time.Now())
+	defer cancel()
+	mon := futureWeekday(t)
+
+	wantError(t, getSlots(ctx, "1", mon, mon.Add(24*time.Hour), ""), http.StatusServiceUnavailable, "unavailable")
+}

@@ -1,0 +1,167 @@
+{
+  "$schema": "https://encore.dev/schemas/v2/infra.schema.json",
+  "metadata": {
+    "app_id": "",
+    "env_name": "self-hosted",
+    "env_type": "production"
+  },
+  "auth": [
+    {
+      "type": "key",
+      "id": 1,
+      "key": {
+        "$env": "ENCORE_SERVICE_AUTH_KEY"
+      }
+    }
+  ],
+  "hosted_services": [
+    "appointments"
+  ],
+  "hosted_gateways": [],
+  "gateways": {
+    "edge": {
+      "origins": [
+        "https://edge.example.com",
+        "*"
+      ],
+      "routes": [
+        {
+          "path": "/appointments",
+          "methods": [],
+          "service": "appointments"
+        },
+        {
+          "path": "/health",
+          "methods": [],
+          "service": "appointments"
+        },
+        {
+          "path": "/trainers/{*rest}",
+          "methods": [],
+          "service": "appointments"
+        }
+      ]
+    }
+  },
+  "service_discovery": {
+    "appointments": {
+      "base_url": "http://appointments:8080",
+      "auth": [
+        {
+          "type": "key",
+          "id": 1,
+          "key": {
+            "$env": "ENCORE_SERVICE_AUTH_KEY"
+          }
+        }
+      ]
+    },
+    "edge": {
+      "base_url": "http://edge:8080",
+      "auth": [
+        {
+          "type": "key",
+          "id": 1,
+          "key": {
+            "$env": "ENCORE_SERVICE_AUTH_KEY"
+          }
+        }
+      ]
+    }
+  },
+  "services": {
+    "appointments": {
+      "routes": [
+        {
+          "path": "/trainers",
+          "methods": [
+            "GET"
+          ],
+          "endpoint": {
+            "name": "trainers"
+          }
+        },
+        {
+          "path": "/trainers/{*rest}",
+          "methods": [
+            "GET"
+          ],
+          "endpoint": {
+            "name": "trainers",
+            "exposed_on": [
+              "edge"
+            ]
+          }
+        },
+        {
+          "path": "/appointments",
+          "methods": [
+            "POST"
+          ],
+          "endpoint": {
+            "name": "appointments",
+            "exposed_on": [
+              "edge"
+            ]
+          }
+        },
+        {
+          "path": "/appointments/{*rest}",
+          "methods": [
+            "POST"
+          ],
+          "endpoint": {
+            "name": "appointments"
+          }
+        },
+        {
+          "path": "/health",
+          "methods": [
+            "GET"
+          ],
+          "endpoint": {
+            "name": "health",
+            "exposed_on": [
+              "edge"
+            ]
+          }
+        },
+        {
+          "path": "/health/{*rest}",
+          "methods": [
+            "GET"
+          ],
+          "endpoint": {
+            "name": "health"
+          }
+        }
+      ]
+    }
+  },
+  "app_configs": [
+    {
+      "name": "auth",
+      "service": "edge",
+      "value": {
+        "issuer": "future-appointments-dev",
+        "audience": "appointments"
+      }
+    }
+  ],
+  "sql_servers": [
+    {
+      "host": "db:5432",
+      "tls_config": {
+        "disabled": true
+      },
+      "databases": {
+        "appointments": {
+          "username": "appointments",
+          "password": {
+            "$env": "DB_PASSWORD"
+          }
+        }
+      }
+    }
+  ]
+}

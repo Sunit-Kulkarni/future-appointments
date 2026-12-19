@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ENCORE_VERSION: 2.0.6
+  ENCORE_SHA256: 4c26fb0ef48b137c1b2f51a94a2692d3c3445682f87ee33eaf790c84455a4694
+  ATLAS_VERSION: v1.4.0
+  GOVULNCHECK_VERSION: v1.11.0
+
+jobs:
+  go:
+    name: Go checks
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Not gofmt-formatted:"; echo "$unformatted"; exit 1
+          fi
+
+      - name: go vet
+        if: ${{ !cancelled() }}
+        run: go vet ./...
+
+      - name: govulncheck
+        if: ${{ !cancelled() }}
+        run: go run "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}" ./...
+
+  encore:
+    name: Encore checks
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Install Encore
+        run: |
+          url="https://d2f391esomvqpi.cloudfront.net/v2/v${ENCORE_VERSION}/encore-aarch64-unknown-linux-gnu.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/encore.tar.gz" "$url"
+          echo "${ENCORE_SHA256}  $RUNNER_TEMP/encore.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/.encore"
+          tar -C "$HOME/.encore" -xzf "$RUNNER_TEMP/encore.tar.gz"
+          echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Encore components
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/encore/components
+          key: encore-components-${{ runner.os }}-${{ runner.arch }}-${{ env.ENCORE_VERSION }}
+
+      - uses: ariga/setup-atlas@faac62728ba43fdb33f8a304971906342cc5b724 # v0.7
+        with:
+          version: ${{ env.ATLAS_VERSION }}
+
+      - name: Tests
+        run: encore test
+
+      - name: Policy check
+        if: ${{ !cancelled() }}
+        run: encore policy check
+
+      - name: Schema drift
+        if: ${{ !cancelled() }}
+        run: scripts/check-schema-drift.sh
+
+      - name: Smoke check (encore check)
+        if: ${{ !cancelled() }}
+        run: |
+          go run ./edge/cmd/dev-keys
+          encore exec go run ./appointments/cmd/seed
+          scripts/smoke.sh

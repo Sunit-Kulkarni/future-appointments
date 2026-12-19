@@ -1,6 +1,6 @@
 module encore.app
 
-go 1.27.4
+go 1.27.5
 
 require (
 	framework.encore.dev/v2 v2.0.6

@@ -73,7 +73,7 @@ Releases are GitHub Releases cut from `main` with a version tag; their notes com
    git push origin vX.Y.Z
    ```
 
-[`release.yml`](../.github/workflows/release.yml) then checks the tag is on `main`, reruns CI, and publishes the release with that version's changelog section (`scripts/release-notes.sh X.Y.Z` shows it). Releases are immutable: a published release and its tag can't be changed, so fix mistakes with a new version. Only repository admins can create, move or delete `v*` tags.
+[`release.yml`](../.github/workflows/release.yml) then checks the tag is on `main`, reruns CI, and publishes the release with that version's changelog section (`scripts/release-notes.sh X.Y.Z` shows it). Releases are immutable: a published release and its tag can't be changed, so fix mistakes with a new version. Only repository admins can create or delete `v*` tags, and no one can move one.
 
 ## Agent setup
 

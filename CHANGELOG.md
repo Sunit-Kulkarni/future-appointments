@@ -33,5 +33,5 @@ The service moves from Encore v1 to the Encore v2 SDK. See [Architecture](docs/a
 
 The Encore v1 version, tagged `v1-final`.
 
-[2.0.0]: https://github.com/Sunit-Kulkarni/future-appointments/compare/v1-final...main
-[1.0.0]: https://github.com/Sunit-Kulkarni/future-appointments/tree/v1-final
+[2.0.0]: https://github.com/Sunit-Kulkarni/trainer-booking/compare/v1-final...main
+[1.0.0]: https://github.com/Sunit-Kulkarni/trainer-booking/tree/v1-final

@@ -63,7 +63,7 @@ Different lengths break the "same start" rule: a 60-minute booking at 9:00 clash
 
 ## What changed from v1
 
-v1 is tagged [`v1-final`](https://github.com/Sunit-Kulkarni/future-appointments/tree/v1-final).
+v1 is tagged [`v1-final`](https://github.com/Sunit-Kulkarni/trainer-booking/tree/v1-final).
 
 | Area | v1 | v2 |
 | --- | --- | --- |

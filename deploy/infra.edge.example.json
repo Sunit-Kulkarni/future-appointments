@@ -76,7 +76,7 @@
       "name": "auth",
       "service": "edge",
       "value": {
-        "issuer": "future-appointments-dev",
+        "issuer": "trainer-booking-dev",
         "audience": "appointments",
         "jwks": "<public key set; scripts/self-host.sh copies it from edge/auth.user.config.toml>"
       }

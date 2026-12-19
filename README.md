@@ -1,8 +1,6 @@
-# Future Appointments
+# Trainer Booking
 
 A Go service for booking 30-minute sessions with personal trainers. It lists a trainer's free slots, books them and lists bookings, checking each trainer's working hours in their own timezone. It runs on the [Encore](https://encore.dev) v2 SDK behind an authenticating gateway.
-
-Built as a Staff Backend take-home for [Future](https://future.co/).
 
 ## Quickstart
 
@@ -37,4 +35,4 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 ## License
 
-[MIT](LICENSE). The Encore v1 version is tagged [`v1-final`](https://github.com/Sunit-Kulkarni/future-appointments/tree/v1-final).
+[MIT](LICENSE). The Encore v1 version is tagged [`v1-final`](https://github.com/Sunit-Kulkarni/trainer-booking/tree/v1-final).

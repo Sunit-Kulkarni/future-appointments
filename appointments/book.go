@@ -1,10 +1,13 @@
 package main
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
 	"framework.encore.dev/v2/errs"
+	"sdk.encore.dev/v2/storage/postgres"
+	"sdk.encore.dev/v2/storage/postgres/sqlerr"
 )
 
 // BookParams is the request body for booking an appointment. The booking is
@@ -91,6 +94,9 @@ func (s *server) book(r *http.Request) (*Appointment, error) {
 		if errs.Code(err) == errs.AlreadyExists {
 			return nil, eb.Code(errs.AlreadyExists).Msg("slot is already booked").Err()
 		}
+		if missing, ok := missingReference(err); ok {
+			return nil, eb.Code(errs.NotFound).Msg(missing + " not found").Err()
+		}
 		return nil, eb.Cause(err).Code(errs.Unavailable).Msg("failed to insert appointment").Err()
 	}
 
@@ -102,4 +108,20 @@ func (s *server) book(r *http.Request) (*Appointment, error) {
 		EndsAt:    created.EndsAt.In(loc).Format(time.RFC3339),
 		Timezone:  trainer.Timezone,
 	}, nil
+}
+
+// missingReference reports which referenced row a booking insert lacked: the
+// user (the token can name any ID) or the trainer (deleted since the lookup).
+func missingReference(err error) (string, bool) {
+	var pgErr *postgres.Error
+	if !errors.As(err, &pgErr) || pgErr.Code != sqlerr.ForeignKeyViolation {
+		return "", false
+	}
+	switch pgErr.ConstraintName {
+	case "appointments_user_id_fkey":
+		return "user", true
+	case "appointments_trainer_id_fkey":
+		return "trainer", true
+	}
+	return "", false
 }

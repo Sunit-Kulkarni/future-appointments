@@ -1,3 +1,25 @@
 {
-  "$schema": "https://encore.dev/schemas/app.schema.json"
+  "$schema": "https://encore.dev/schemas/app.schema.json",
+  "policies": [
+    {
+      "name": "phi-only-appointments",
+      "subjects": ["resource_link"],
+      "match": "self.resource.effective_tags.data == 'phi'",
+      "require": "self.service.name == 'appointments'",
+      "message": "{self.service.name} uses PHI resource {self.resource.name}; only appointments may"
+    },
+    {
+      "name": "expose-only-via-edge",
+      "subjects": ["exposure_link"],
+      "require": "self.gateway.name == 'edge'",
+      "message": "{self.endpoint.name} is exposed on gateway {self.gateway.name}; only edge may expose endpoints"
+    },
+    {
+      "name": "phi-has-owner",
+      "subjects": ["resource"],
+      "match": "self.effective_tags.data == 'phi'",
+      "require": "self.effective_tags.owner != ''",
+      "message": "PHI resource {self.name} has no owner tag"
+    }
+  ]
 }

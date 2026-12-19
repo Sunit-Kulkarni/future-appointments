@@ -7,8 +7,6 @@ import (
 	"net/url"
 	"testing"
 	"time"
-
-	"sdk.encore.dev/v2/encoretest"
 )
 
 func getSlots(ctx context.Context, trainerID string, start, end time.Time, tz string) *httptest.ResponseRecorder {
@@ -27,7 +25,7 @@ func getSlots(ctx context.Context, trainerID string, start, end time.Time, tz st
 
 func TestGetSlots_BusinessHoursMonday(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t)
+	ctx := signedIn(t)
 	mon := futureWeekday(t)
 
 	resp := decode[GetSlotsResponse](t, getSlots(ctx, "1", mon, mon.Add(24*time.Hour), ""), http.StatusOK)
@@ -41,7 +39,7 @@ func TestGetSlots_BusinessHoursMonday(t *testing.T) {
 
 func TestGetSlots_WeekendIsEmpty(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t)
+	ctx := signedIn(t)
 	sat := futureWeekend(t)
 
 	resp := decode[GetSlotsResponse](t, getSlots(ctx, "1", sat, sat.Add(24*time.Hour), ""), http.StatusOK)
@@ -52,7 +50,7 @@ func TestGetSlots_WeekendIsEmpty(t *testing.T) {
 
 func TestGetSlots_ExcludesBookedSlot(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t)
+	ctx := signedIn(t)
 	mon := futureWeekday(t)
 	end := mon.Add(24 * time.Hour)
 
@@ -73,7 +71,7 @@ func TestGetSlots_ExcludesBookedSlot(t *testing.T) {
 
 func TestGetSlots_TimezoneOverride(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t)
+	ctx := signedIn(t)
 	mon := futureWeekday(t)
 	end := mon.Add(24 * time.Hour)
 
@@ -93,7 +91,7 @@ func TestGetSlots_TimezoneOverride(t *testing.T) {
 
 func TestGetSlots_InvalidRequests(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t)
+	ctx := signedIn(t)
 	mon := futureWeekday(t)
 	end := mon.Add(24 * time.Hour)
 

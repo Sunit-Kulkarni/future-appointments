@@ -25,6 +25,15 @@ encore exec go run ./appointments/cmd/seed
 
 Loads trainers, users, availability and sample appointments. Safe to rerun.
 
+## Sign in
+
+```bash
+go run ./edge/cmd/dev-keys                                   # once per machine
+TOKEN=$(encore exec go run ./edge/cmd/mint-token --user 1)
+```
+
+Creates this machine's signing key and a token for user 1. Send API requests to the `edge` gateway with `Authorization: Bearer $TOKEN`; see [API](api.md) and [Security](security.md).
+
 ## Test
 
 ```bash

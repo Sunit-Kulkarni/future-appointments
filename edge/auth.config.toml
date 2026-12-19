@@ -1,0 +1,5 @@
+# Token verification. The local stub signs tokens with a per-developer key:
+# run `go run ./edge/cmd/dev-keys` (see docs/security.md) to set jwks in
+# auth.user.config.toml. An identity provider sets jwks_url instead.
+issuer = "future-appointments-dev"
+audience = "appointments"

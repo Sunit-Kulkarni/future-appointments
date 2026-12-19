@@ -5,3 +5,9 @@
 .claude/todos/
 .claude/.last_run_id
 .claude/settings.local.json
+
+# Encore: per-developer secrets and config overrides
+secrets.user.toml
+secrets.test.user.toml
+*.user.config.toml
+*.user.config.json

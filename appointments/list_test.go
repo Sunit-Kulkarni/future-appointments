@@ -6,8 +6,6 @@ import (
 	"net/http/httptest"
 	"testing"
 	"time"
-
-	"sdk.encore.dev/v2/encoretest"
 )
 
 func listAppointments(ctx context.Context, trainerID string) *httptest.ResponseRecorder {
@@ -16,7 +14,7 @@ func listAppointments(ctx context.Context, trainerID string) *httptest.ResponseR
 
 func TestListAppointments_EmptyTrainerReturnsEmpty(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t)
+	ctx := signedIn(t)
 
 	resp := decode[ListAppointmentsResponse](t, listAppointments(ctx, "2"), http.StatusOK)
 	if resp.Appointments == nil || len(resp.Appointments) != 0 {
@@ -26,7 +24,7 @@ func TestListAppointments_EmptyTrainerReturnsEmpty(t *testing.T) {
 
 func TestListAppointments_JoinAndOrder(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t)
+	ctx := signedIn(t)
 	mon := futureWeekday(t)
 
 	// Booked out of order; the response must be sorted by starts_at.
@@ -55,7 +53,7 @@ func TestListAppointments_JoinAndOrder(t *testing.T) {
 
 func TestListAppointments_TimesInTrainerLocalZone(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t)
+	ctx := signedIn(t)
 	start := at(futureWeekday(t), 14, 0)
 
 	decode[Appointment](t, book(t, ctx, 1, 1, start), http.StatusOK)
@@ -79,6 +77,6 @@ func TestListAppointments_TimesInTrainerLocalZone(t *testing.T) {
 
 func TestListAppointments_InvalidTrainerID(t *testing.T) {
 	t.Parallel()
-	ctx := encoretest.Begin(t)
+	ctx := signedIn(t)
 	wantError(t, listAppointments(ctx, "abc"), http.StatusBadRequest, "invalid_argument")
 }

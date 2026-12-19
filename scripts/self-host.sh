@@ -5,7 +5,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 out=.self-host
-compose=(docker compose -f deploy/compose.yaml --env-file "$out/.env")
+# One stack per checkout; .env stays authoritative over exported variables.
+project="appointments-$(basename "$PWD" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/-*$//')"
+compose=(env -u DB_PASSWORD -u SERVICE_AUTH_KEY
+  docker compose -p "$project" -f deploy/compose.yaml --env-file "$out/.env")
 base=http://127.0.0.1:8080
 
 up() {
@@ -33,8 +36,10 @@ up() {
   mv "$out/tmp.json" "$out/infra.edge.json"
 
   if [[ ! -f "$out/.env" ]]; then
-    umask 077
-    printf 'DB_PASSWORD=%s\nSERVICE_AUTH_KEY=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -base64 32)" >"$out/.env"
+    local db_password service_key
+    db_password="$(openssl rand -hex 24)"
+    service_key="$(openssl rand -base64 32)"
+    (umask 077 && printf 'DB_PASSWORD=%s\nSERVICE_AUTH_KEY=%s\n' "$db_password" "$service_key" >"$out/.env")
   fi
 
   "${compose[@]}" up -d --wait --force-recreate edge

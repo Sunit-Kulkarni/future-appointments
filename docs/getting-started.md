@@ -1,5 +1,7 @@
 # Getting started
 
+How to install the tools, run the service locally, load sample data, sign in and run the tests.
+
 ## Prerequisites
 
 | Tool | Version |

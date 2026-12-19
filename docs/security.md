@@ -1,5 +1,7 @@
 # Security
 
+How requests are authenticated, how the token stub works, and the policies that guard patient data.
+
 ## How a request is authenticated
 
 1. Public traffic enters through the `edge` gateway ([`edge/main.go`](../edge/main.go)).
@@ -72,7 +74,7 @@ error[ENC0061]: policy violation in `phi-only-owner`: edge uses PHI resource app
 
 ## Known gaps
 
-- Any signed-in user can list any trainer's appointments (SUN-19).
+- Any signed-in user can list any trainer's appointments. See [Limitations](limitations.md).
 
 ## Checks
 

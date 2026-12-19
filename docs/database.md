@@ -1,5 +1,7 @@
 # Database
 
+The tables, and how to change the schema with Atlas.
+
 One Postgres database, `appointments`, declared in [`db.go`](../appointments/db.go).
 
 | Table | Holds |

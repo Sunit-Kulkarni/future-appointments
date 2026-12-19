@@ -11,3 +11,6 @@ secrets.user.toml
 secrets.test.user.toml
 *.user.config.toml
 *.user.config.json
+
+# Self-hosted build output (scripts/self-host.sh)
+.self-host/

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://encore.dev/schemas/v2/infra.schema.json",
+  "metadata": {
+    "app_id": "",
+    "env_name": "self-hosted",
+    "env_type": "production"
+  },
+  "auth": [
+    {
+      "type": "key",
+      "id": 1,
+      "key": {
+        "$env": "ENCORE_SERVICE_AUTH_KEY"
+      }
+    }
+  ],
+  "hosted_services": [
+    "edge"
+  ],
+  "hosted_gateways": [
+    "edge"
+  ],
+  "gateways": {
+    "edge": {
+      "origins": [
+        "https://edge.example.com",
+        "*"
+      ],
+      "routes": [
+        {
+          "path": "/appointments",
+          "methods": [],
+          "service": "appointments"
+        },
+        {
+          "path": "/health",
+          "methods": [],
+          "service": "appointments"
+        },
+        {
+          "path": "/trainers/{*rest}",
+          "methods": [],
+          "service": "appointments"
+        }
+      ]
+    }
+  },
+  "service_discovery": {
+    "appointments": {
+      "base_url": "http://appointments:8080",
+      "auth": [
+        {
+          "type": "key",
+          "id": 1,
+          "key": {
+            "$env": "ENCORE_SERVICE_AUTH_KEY"
+          }
+        }
+      ]
+    },
+    "edge": {
+      "base_url": "http://edge:8080",
+      "auth": [
+        {
+          "type": "key",
+          "id": 1,
+          "key": {
+            "$env": "ENCORE_SERVICE_AUTH_KEY"
+          }
+        }
+      ]
+    }
+  },
+  "app_configs": [
+    {
+      "name": "auth",
+      "service": "edge",
+      "value": {
+        "issuer": "future-appointments-dev",
+        "audience": "appointments",
+        "jwks": "<public key set; scripts/self-host.sh copies it from edge/auth.user.config.toml>"
+      }
+    }
+  ]
+}

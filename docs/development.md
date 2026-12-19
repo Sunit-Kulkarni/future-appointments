@@ -42,6 +42,22 @@ Pass the test's `ctx` to every request. A context from plain `encoretest.Begin(t
 
 Gateway tests live in [`systest/`](../systest), which calls the `edge` gateway end to end.
 
+## CI
+
+[`ci.yml`](../.github/workflows/ci.yml) runs on every pull request and push to `main`, in two parallel jobs.
+
+| Check | Catches | Run locally |
+| --- | --- | --- |
+| gofmt | Unformatted Go files | `gofmt -l .` |
+| go vet | Suspicious Go constructs | `go vet ./...` |
+| govulncheck | Known vulnerabilities reachable from our code, including in the Go version | `go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...` |
+| Tests | Broken handlers, queries, migrations and gateway auth | `encore test` |
+| Policy check | Code that breaks a policy in `encore.app.json` | `encore policy check` |
+| Schema drift | `schema.sql` changes with no migration | `scripts/check-schema-drift.sh` |
+| Smoke check | An app that doesn't build or boot, or endpoints that fail through the gateway | `scripts/smoke.sh` (after `dev-keys` and the seed) |
+
+Dependabot updates Go modules and actions. The Encore, Atlas and govulncheck versions are pinned in `ci.yml`'s `env` and are bumped by hand; a new Encore version also needs its `.sha256`.
+
 ## Agent setup
 
 The repo ships Encore's [agent setup](https://encore.dev/docs/ai-integration):

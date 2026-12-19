@@ -4,7 +4,7 @@
 
 | Tool | Version |
 | --- | --- |
-| [Go](https://go.dev/dl/) | 1.27.4+ |
+| [Go](https://go.dev/dl/) | 1.27.5+ |
 | [Encore CLI](https://encore.dev/docs/install) | 2.0.6+ (`brew install encoredev/tap/encore`) |
 
 Docker is not required.

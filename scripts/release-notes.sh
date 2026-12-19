@@ -15,7 +15,7 @@ notes="$(awk -v head="## [$version]" '
 
 # Release pages resolve relative links against /releases/tag/, so make them absolute.
 if [[ -n "${GITHUB_REPOSITORY:-}" ]]; then
-  notes="$(sed -E "s#\]\(([^)#:]+)#](https://github.com/$GITHUB_REPOSITORY/blob/v$version/\1#g" <<<"$notes")"
+  notes="$(sed -E "s#\]\(([^)#:]+)([)#])#](https://github.com/$GITHUB_REPOSITORY/blob/v$version/\1\2#g" <<<"$notes")"
 fi
 
 if [[ -z "${notes//[[:space:]]/}" ]]; then

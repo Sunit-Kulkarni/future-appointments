@@ -65,11 +65,11 @@ Dependabot updates Go modules and actions. The Encore, Atlas and govulncheck ver
 Releases are GitHub Releases cut from `main` with a version tag; their notes come from [`CHANGELOG.md`](../CHANGELOG.md).
 
 1. In a pull request, rename `## [Unreleased]` to `## [X.Y.Z] - <date>`, add a new empty `## [Unreleased]` above it, and update the compare links at the bottom. Merge it.
-2. Tag the merge commit and push the tag:
+2. Tag that pull request's merge commit, not the tip of `main`, so a later merge can't ship without notes:
 
    ```bash
    git switch main && git pull
-   git tag -a vX.Y.Z -m vX.Y.Z
+   git tag -a vX.Y.Z -m vX.Y.Z "$(gh pr view <PR number> --json mergeCommit --jq .mergeCommit.oid)"
    git push origin vX.Y.Z
    ```
 

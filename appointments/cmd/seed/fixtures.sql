@@ -1,7 +1,7 @@
 INSERT INTO trainers (id, name, email, timezone) VALUES
-    (1, 'Alice Johnson', 'alice@future.co', 'America/Los_Angeles'),
-    (2, 'Bob Smith',     'bob@future.co',   'America/Los_Angeles'),
-    (3, 'Carol Davis',   'carol@future.co', 'America/Los_Angeles')
+    (1, 'Alice Johnson', 'alice@example.com', 'America/Los_Angeles'),
+    (2, 'Bob Smith',     'bob@example.com',   'America/Los_Angeles'),
+    (3, 'Carol Davis',   'carol@example.com', 'America/Los_Angeles')
 ON CONFLICT (id) DO NOTHING;
 
 SELECT setval(pg_get_serial_sequence('trainers', 'id'),

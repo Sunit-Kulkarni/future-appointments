@@ -1,0 +1,53 @@
+# The self-hosted stack. Run it with scripts/self-host.sh, which builds the
+# images and writes ../.self-host/ (infra configs, migrations, .env).
+name: appointments-self-host
+
+x-encore-env: &encore-env
+  ENCORE_INFRA_CONFIG_PATH: /etc/encore/infra.config.json
+  ENCORE_SERVICE_AUTH_KEY: ${SERVICE_AUTH_KEY:?}
+
+services:
+  db:
+    image: postgres:19@sha256:d11f64f5fe04413b7d4bf43d18aca59096bc6150926f310ee2b2dea9cfea8ba3
+    environment:
+      POSTGRES_USER: appointments
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: appointments
+    volumes: [db:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "appointments", "-d", "appointments"]
+      interval: 2s
+      retries: 15
+
+  migrate:
+    image: migrate/migrate:v4.20.1@sha256:76cc2074cb6642631f34a898ced71e6aeaa6b1a4d78c4daa743275a22e0c5be7
+    volumes: ["../.self-host/build-meta/migrations/appointments:/migrations:ro"]
+    command: ["-path", "/migrations", "-database",
+              "postgres://appointments:${DB_PASSWORD:?}@db:5432/appointments?sslmode=disable", "up"]
+    depends_on: { db: { condition: service_healthy } }
+
+  seed:
+    image: postgres:19@sha256:d11f64f5fe04413b7d4bf43d18aca59096bc6150926f310ee2b2dea9cfea8ba3
+    environment: { PGPASSWORD: "${DB_PASSWORD:?}" }
+    volumes: ["../appointments/cmd/seed/fixtures.sql:/fixtures.sql:ro"]
+    command: ["psql", "-h", "db", "-U", "appointments", "-d", "appointments",
+              "-v", "ON_ERROR_STOP=1", "-q", "-f", "/fixtures.sql"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  appointments:
+    image: appointments-appointments:local
+    environment:
+      <<: *encore-env
+      DB_PASSWORD: ${DB_PASSWORD:?}
+    volumes: ["../.self-host/infra.appointments.json:/etc/encore/infra.config.json:ro"]
+    depends_on: { seed: { condition: service_completed_successfully } }
+
+  edge:
+    image: appointments-edge:local
+    environment: *encore-env
+    volumes: ["../.self-host/infra.edge.json:/etc/encore/infra.config.json:ro"]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: { appointments: { condition: service_started } }
+
+volumes:
+  db:

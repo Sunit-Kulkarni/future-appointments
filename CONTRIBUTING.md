@@ -28,6 +28,7 @@ To change the schema, edit `appointments/schema.sql` and generate the migration;
 - One logical change per commit.
 - Subject in the imperative, at most 72 characters: "Reject bookings outside availability".
 - Body says why, when it isn't obvious.
+- Sign your commits (SSH or GPG); unsigned commits block the merge.
 
 ## Pull requests
 

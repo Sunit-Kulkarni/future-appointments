@@ -1,5 +1,7 @@
 # API
 
+The three endpoints and the health check: parameters, examples, responses and errors.
+
 Requests go through the `edge` gateway. Locally it is at `http://edge.localhost:<app port>`; `encore status` shows the port.
 
 ```bash
@@ -81,7 +83,7 @@ Booking the same slot again returns `409 already_exists`.
 
 `GET /trainers/{trainerID}/appointments`
 
-Lists a trainer's appointments by start time, in the trainer's zone. An unknown trainer returns an empty list. Any signed-in user can list any trainer's appointments for now (SUN-19).
+Lists a trainer's appointments by start time, in the trainer's zone. An unknown trainer returns an empty list. Any signed-in user can list any trainer's appointments for now; see [Limitations](limitations.md).
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" "$BASE/trainers/1/appointments"

@@ -1,5 +1,7 @@
 # Development
 
+How to run and write tests, the checks CI runs on every pull request, and the setup for coding agents.
+
 ## Tests
 
 ```bash

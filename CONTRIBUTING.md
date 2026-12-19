@@ -19,7 +19,7 @@ scripts/check-schema-drift.sh
 scripts/smoke.sh                 # after go run ./edge/cmd/dev-keys and the seed
 ```
 
-Add or update tests for behaviour you change, and update the page in `docs/` that describes it.
+Add or update tests for behaviour you change, update the page in `docs/` that describes it, and add a line under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md).
 
 To change the schema, edit `appointments/schema.sql` and generate the migration; see [Database](docs/database.md#change-the-schema).
 

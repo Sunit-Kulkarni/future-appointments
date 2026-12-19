@@ -1,6 +1,6 @@
 # Development
 
-How to run and write tests, the checks CI runs on every pull request, and the setup for coding agents.
+How to run and write tests, the checks CI runs on every pull request, how to cut a release, and the setup for coding agents.
 
 ## Tests
 
@@ -59,6 +59,21 @@ Gateway tests live in [`systest/`](../systest), which calls the `edge` gateway e
 | Smoke check | An app that doesn't build or boot, or endpoints that fail through the gateway | `scripts/smoke.sh` (after `dev-keys` and the seed) |
 
 Dependabot updates Go modules and actions. The Encore, Atlas and govulncheck versions are pinned in `ci.yml`'s `env` and are bumped by hand; a new Encore version also needs its `.sha256`.
+
+## Releases
+
+Releases are GitHub Releases cut from `main` with a version tag; their notes come from [`CHANGELOG.md`](../CHANGELOG.md).
+
+1. In a pull request, rename `## [Unreleased]` to `## [X.Y.Z] - <date>`, add a new empty `## [Unreleased]` above it, and update the compare links at the bottom. Merge it.
+2. Tag the merge commit and push the tag:
+
+   ```bash
+   git switch main && git pull
+   git tag -a vX.Y.Z -m vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+[`release.yml`](../.github/workflows/release.yml) then checks the tag is on `main`, reruns CI, and publishes the release with that version's changelog section (`scripts/release-notes.sh X.Y.Z` shows it). Releases are immutable: a published release and its tag can't be changed, so fix mistakes with a new version. Only repository admins can create, move or delete `v*` tags.
 
 ## Agent setup
 

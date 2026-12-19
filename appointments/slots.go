@@ -14,6 +14,9 @@ import (
 	"encore.app/appointments/store"
 )
 
+// maxSlotRange bounds GET /slots, whose work grows with the range.
+const maxSlotRange = 31 * 24 * time.Hour
+
 // Slot is a bookable 30-minute slot.
 type Slot struct {
 	StartsAt string `json:"starts_at"`
@@ -59,6 +62,9 @@ func (s *server) slots(r *http.Request) (*GetSlotsResponse, error) {
 	}
 	if !startsAt.Before(endsAt) {
 		return nil, eb.Code(errs.InvalidArgument).Msg("starts_at must be before ends_at").Err()
+	}
+	if endsAt.Sub(startsAt) > maxSlotRange {
+		return nil, eb.Code(errs.InvalidArgument).Msg("range must be at most 31 days").Err()
 	}
 
 	_, trainerLoc, err := s.trainer(ctx, trainerID)

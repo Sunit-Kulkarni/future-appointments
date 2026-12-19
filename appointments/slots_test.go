@@ -108,12 +108,21 @@ func TestGetSlots_InvalidRequests(t *testing.T) {
 		{"non-numeric trainer ID", getSlots(ctx, "abc", mon, end, ""), http.StatusBadRequest, "invalid_argument"},
 		{"malformed starts_at", serve(ctx, "GET", "/trainers/1/slots?starts_at=2027-02-01&ends_at=2027-02-02", ""), http.StatusBadRequest, "invalid_argument"},
 		{"unknown trainer", getSlots(ctx, "9999", mon, end, ""), http.StatusNotFound, "not_found"},
+		{"range over 31 days", getSlots(ctx, "1", mon, mon.Add(maxSlotRange+time.Second), ""), http.StatusBadRequest, "invalid_argument"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			wantError(t, c.rec, c.wantStatus, c.wantCode)
 		})
 	}
+}
+
+func TestGetSlots_MaxRange(t *testing.T) {
+	t.Parallel()
+	ctx := signedIn(t)
+	mon := futureWeekday(t)
+
+	decode[GetSlotsResponse](t, getSlots(ctx, "1", mon, mon.Add(maxSlotRange), ""), http.StatusOK)
 }
 
 func TestGetSlots_DatabaseErrorReturnsUnavailable(t *testing.T) {

@@ -57,7 +57,7 @@ A unique index on `(trainer_id, starts_at)` is the conflict check. Booking valid
 
 Different lengths break the "same start" rule: a 60-minute booking at 9:00 clashes with a 30-minute one at 9:30. The change would be:
 
-1. Replace the unique index with an exclusion constraint: `EXCLUDE USING gist (trainer_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&)`. Postgres then rejects overlapping bookings atomically, reporting `23P01`; handle it like the unique violation.
+1. Replace the unique index with an exclusion constraint: `EXCLUDE USING gist (trainer_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&)`. It needs the `btree_gist` extension (`CREATE EXTENSION btree_gist`), which Atlas manages only when logged in. Postgres then rejects overlapping bookings atomically, reporting `23P01`; handle it like the unique violation.
 2. Replace the fixed 30-minute check in `book.go` with the allowed lengths, which is product policy and stays in code.
 3. In slot generation, mark every 30-minute cell a booking covers, not just its start.
 

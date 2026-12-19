@@ -29,7 +29,7 @@ client ──▶ edge (gateway: verifies the token) ──▶ appointments (hand
 
 Business-hour checks happen in the trainer's timezone; storage is UTC.
 
-1. Every time column is `TIMESTAMPTZ`, so Postgres stores the instant.
+1. Appointment times are `TIMESTAMPTZ`, so Postgres stores the instant. Availability hours are wall-clock `TIME`, read in the trainer's zone.
 2. Requests keep whatever offset the client sent. Before any hour, minute or weekday check, the time is converted with `t.In(loc)`, where `loc` is the trainer's zone.
 3. Zones come from `time.LoadLocation` (IANA), never fixed offsets, which don't know about DST.
 4. Slots are built in local time with `time.Date(..., loc)`. Building in UTC and converting gives wrong times on DST change days.

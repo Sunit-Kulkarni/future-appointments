@@ -2,11 +2,11 @@
   "$schema": "https://encore.dev/schemas/app.schema.json",
   "policies": [
     {
-      "name": "phi-only-appointments",
+      "name": "phi-only-owner",
       "subjects": ["resource_link"],
       "match": "self.resource.effective_tags.data == 'phi'",
-      "require": "self.service.name == 'appointments'",
-      "message": "{self.service.name} uses PHI resource {self.resource.name}; only appointments may"
+      "require": "self.service.name == self.resource.effective_tags.owner",
+      "message": "{self.service.name} uses PHI resource {self.resource.name}; only its owner {self.resource.effective_tags.owner} may"
     },
     {
       "name": "expose-only-via-edge",

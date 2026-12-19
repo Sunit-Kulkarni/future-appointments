@@ -50,7 +50,7 @@ The appointments database is tagged `data: phi` and `owner: appointments` ([`app
 
 | Policy | Blocks |
 | --- | --- |
-| `phi-only-appointments` | Any service other than `appointments` using a PHI resource directly. Calling `appointments`' API is the allowed path. |
+| `phi-only-owner` | Any service other than the one named in the resource's `owner` tag using a PHI resource directly. Calling the owner's API is the allowed path. |
 | `expose-only-via-edge` | Exposing an endpoint on any gateway except `edge`. |
 | `phi-has-owner` | A PHI resource without an `owner` tag. |
 
@@ -59,7 +59,7 @@ Encore already gives each service only the database access its code uses. The po
 A violation names the policy and the offending line, and exits 1. For example, `edge` querying the database:
 
 ```text
-error[ENC0061]: policy violation in `phi-only-appointments`: edge uses PHI resource appointments; only appointments may
+error[ENC0061]: policy violation in `phi-only-owner`: edge uses PHI resource appointments; only its owner appointments may
    ╭▸ edge/phi_leak.go:12:12
    │
 12 │     _, err := appts.Read().Exec(ctx, "SELECT 1")

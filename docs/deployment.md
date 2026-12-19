@@ -14,7 +14,7 @@ scripts/self-host.sh check    # health, 401 without a token, then list, slots an
 scripts/self-host.sh down     # stop and delete the database
 ```
 
-[`deploy/compose.yaml`](../deploy/compose.yaml) starts, in order: Postgres, the migrations, the seed (`appointments/cmd/seed/fixtures.sql`, on an empty database only), `appointments`, then `edge`. Only `edge` is published. Each checkout gets its own Compose project, `appointments-<checkout directory>`.
+[`deploy/compose.yaml`](../deploy/compose.yaml) starts, in order: Postgres, the migrations, the seed (`appointments/cmd/seed/fixtures.sql`, on an empty database only), `appointments`, then `edge`. Only `edge` is published. Each checkout gets its own Compose project, `appointments-<directory>-<path hash>`. If `.self-host/.env` is lost, `up` refuses to start until you restore it or run `down`.
 
 ## What the script does
 
@@ -24,7 +24,7 @@ scripts/self-host.sh down     # stop and delete the database
 | 2. Generate the infra configs | `encore build infracfg .self-host/build-meta --output '.self-host/infra.{image}.json' --env-type production` | `infra.edge.json`, `infra.appointments.json` |
 | 3. Fill them in | Add `sql_servers` to the appointments config; copy `jwks` from `edge/auth.user.config.toml` into the edge config | same files |
 | 4. Generate credentials, once | Random `DB_PASSWORD` and `SERVICE_AUTH_KEY` | `.env` |
-| 5. Start the stack and wait until healthy | `docker compose -p appointments-<checkout> -f deploy/compose.yaml --env-file .self-host/.env up -d --wait edge` | — |
+| 5. Start the stack and wait until healthy | `docker compose -p appointments-<directory>-<path hash> -f deploy/compose.yaml --env-file .self-host/.env up -d --wait edge` | — |
 
 `.self-host/` is gitignored. [`deploy/infra.edge.example.json`](../deploy/infra.edge.example.json) and [`deploy/infra.appointments.example.json`](../deploy/infra.appointments.example.json) show the filled-in configs without credentials.
 

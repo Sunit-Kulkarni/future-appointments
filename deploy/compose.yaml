@@ -38,7 +38,7 @@ services:
     image: postgres:19@sha256:d11f64f5fe04413b7d4bf43d18aca59096bc6150926f310ee2b2dea9cfea8ba3
     environment: { PGHOST: db, PGUSER: appointments, PGDATABASE: appointments, PGPASSWORD: "${DB_PASSWORD:?}" }
     volumes: ["../appointments/cmd/seed/fixtures.sql:/fixtures.sql:ro"]
-    command: ["sh", "-c", "if [ \"$$(psql -tAc 'SELECT EXISTS (SELECT 1 FROM trainers)')\" = t ]; then echo 'already seeded'; else psql -v ON_ERROR_STOP=1 -q -f /fixtures.sql; fi"]
+    command: ["sh", "-ec", "seeded=$$(psql -tAc 'SELECT EXISTS (SELECT 1 FROM trainers)'); if [ \"$$seeded\" = t ]; then echo 'already seeded'; else psql -v ON_ERROR_STOP=1 --single-transaction -q -f /fixtures.sql; fi"]
     depends_on: { migrate: { condition: service_completed_successfully } }
 
   appointments:

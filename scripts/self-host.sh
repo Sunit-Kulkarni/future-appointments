@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 out=.self-host
 # One stack per checkout; .env stays authoritative over exported variables.
 project="appointments-$(basename "$PWD" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/-*$//')"
+project="$project-$(printf '%s' "$PWD" | cksum | cut -c1-6)"
 compose=(env -u DB_PASSWORD -u SERVICE_AUTH_KEY
   docker compose -p "$project" -f deploy/compose.yaml --env-file "$out/.env")
 base=http://127.0.0.1:8080
@@ -16,6 +17,11 @@ up() {
   jwks="$(sed -n "s/^jwks = '\(.*\)'$/\1/p" edge/auth.user.config.toml 2>/dev/null || true)"
   if [[ -z "$jwks" ]]; then
     echo "No local key set. Run: go run ./edge/cmd/dev-keys" >&2
+    exit 1
+  fi
+  if [[ ! -f "$out/.env" ]] && docker volume inspect "${project}_db" >/dev/null 2>&1; then
+    echo "Volume ${project}_db exists but $out/.env, which holds its password, is gone." >&2
+    echo "Restore $out/.env, or delete the old database with: $0 down" >&2
     exit 1
   fi
 
@@ -70,7 +76,7 @@ check() {
 }
 
 down() {
-  "${compose[@]}" down -v
+  DB_PASSWORD=unused SERVICE_AUTH_KEY=unused docker compose -p "$project" -f deploy/compose.yaml down -v
 }
 
 cmd="${1:-up}"

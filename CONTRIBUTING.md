@@ -31,4 +31,4 @@ To change the schema, edit `appointments/schema.sql` and generate the migration;
 
 ## Pull requests
 
-Keep them small, and say in the description what changed and how you checked it.
+Keep them small, and say in the description what changed and how you checked it. A pull request is squash-merged once Go checks and Encore checks pass and every review thread is resolved; the PR title becomes the commit subject on `main`.

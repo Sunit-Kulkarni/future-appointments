@@ -69,7 +69,7 @@ func blocksFromRows(rows []store.Availability) []availabilityBlock {
 // The booked set works because every appointment is exactly 30 minutes on
 // a :00/:30 boundary (enforced in book.go), so a slot conflicts with a
 // booking iff their start instants match — an O(1) hash lookup, not an
-// interval intersection. See README "Algorithm & concurrency".
+// interval intersection. See docs/architecture.md.
 func generateSlots(
 	byWeekday map[time.Weekday][]availabilityBlock,
 	req slotRequest,
